@@ -4,7 +4,7 @@ Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
 
-**Release status: preparation.** The initial npm release and its clean registry installation have not been verified. The intended package is `@tosundebug/flowproof`, with repository target `TosunDebug/flowproof`. Use the local package workflow below until a published version is confirmed. The unscoped `flowproof` package is a different project.
+**Release status: published.** [`@tosundebug/flowproof@0.1.0`](https://www.npmjs.com/package/@tosundebug/flowproof/v/0.1.0) is available on npm. See the [v0.1.0 release notes](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) for verification results and their scope. The unscoped `flowproof` package is a different project.
 
 [Türkçe rehber](docs/README.tr.md) · [Scope and limitations](docs/NOT_SUPPORTED.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -60,10 +60,10 @@ npx --no-install playwright install chromium
 
 This validates a local packed artifact. A clean installation from the public registry is a separate release check.
 
-After a registry release is confirmed, the intended installation is:
+Install the published version from npm in your consumer project:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.1.0 @playwright/test@1.66.1
 ```
 
 Do not use the unscoped npm package as a substitute.
@@ -131,7 +131,13 @@ export default defineConfig({
 
 Use a **dedicated FlowProof suite**. The strict reporter fails on unmapped tests. Every applicable manifest scenario is required in every configured Playwright project; adding a browser project adds the same obligations for that project.
 
-Start the standalone synthetic application from the package checkout, then create `tests/flows/save.spec.ts` in the consumer:
+For the synthetic example, start its server from the consumer project in a separate terminal:
+
+```sh
+node node_modules/@tosundebug/flowproof/examples/crud/server.mjs
+```
+
+Then create `tests/flows/save.spec.ts` in the consumer:
 
 ```ts
 import { expect } from '@playwright/test';
@@ -218,7 +224,7 @@ Flaky retries fail by default. Reporter option `failOnFlaky: false` permits eval
 
 Sharding and blob-report merging are unsupported in this initial version. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
 
-A GitHub Action wrapper is part of the initial distribution target. Its published reference and external execution result will be documented when verified. Marketplace listing is a separate release step.
+The GitHub Action is available as `TosunDebug/flowproof@v0.1.0`. Pin `79679acc4b95c74ab8a369783736a89f9d0593ce` for an immutable code reference. Its report gate passed in the documented Node 24 hosted CI runs; see the [release notes](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0). Marketplace listing is separate and is not claimed.
 
 ## Data handling
 

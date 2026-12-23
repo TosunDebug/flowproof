@@ -4,7 +4,7 @@ Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
 
-**Yayın durumu: hazırlık.** İlk npm yayını ve gerçek registry üzerinden temiz kurulum henüz doğrulanmadı. Hedef paket `@tosundebug/flowproof`, hedef depo `TosunDebug/flowproof`. Doğrulanmış bir sürüm yayımlanana kadar aşağıdaki yerel paket akışını kullanın. Scope içermeyen `flowproof` npm paketi başka bir projedir.
+**Yayın durumu: yayımlandı.** [`@tosundebug/flowproof@0.1.0`](https://www.npmjs.com/package/@tosundebug/flowproof/v/0.1.0) npm'de kullanılabilir. Doğrulama sonuçları ve kapsamları için [v0.1.0 sürüm notlarına](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) bakın. Scope içermeyen `flowproof` npm paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -60,10 +60,10 @@ npx --no-install playwright install chromium
 
 Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz kurulması ayrıca doğrulanır.
 
-Registry yayını gerçekten doğrulandıktan sonraki hedef kurulum:
+Yayımlanmış sürümü tüketici projenize npm üzerinden kurun:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.1.0 @playwright/test@1.66.1
 ```
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
@@ -131,7 +131,13 @@ export default defineConfig({
 
 **FlowProof için ayrı test suite'i kullanın.** Bir akışla eşleşmeyen testler strict reporter kapısını başarısız yapar. Uygulanabilir her manifest senaryosu, yapılandırılmış her Playwright projesinde zorunludur. Yeni tarayıcı projesi eklemek o proje için aynı zorunlulukları ekler.
 
-Paket çalışma kopyasından sentetik uygulamayı ayrı terminalde başlatın. Tüketici projede `tests/flows/save.spec.ts` oluşturun:
+Sentetik örnek için sunucuyu tüketici proje kökünden ayrı terminalde başlatın:
+
+```sh
+node node_modules/@tosundebug/flowproof/examples/crud/server.mjs
+```
+
+Ardından tüketici projede `tests/flows/save.spec.ts` oluşturun:
 
 ```ts
 import { expect } from '@playwright/test';
@@ -218,7 +224,7 @@ Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false
 
 İlk sürümde sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
-GitHub Action wrapper ilk dağıtım hedefinin parçasıdır. Yayımlanmış kullanım referansı ve dış çalıştırma sonucu doğrulanınca belgelenecektir. Marketplace listesi ayrı yayın adımıdır.
+GitHub Action, `TosunDebug/flowproof@v0.1.0` referansıyla kullanılabilir. Sabit kod referansı için `79679acc4b95c74ab8a369783736a89f9d0593ce` commit'ini kullanın. Rapor kapısı belgelenen Node 24 hosted CI çalıştırmalarında geçti; ayrıntılar [sürüm notlarında](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0). Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
 
 ## Veri sınırı
 
