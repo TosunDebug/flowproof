@@ -1,6 +1,6 @@
 # Scope and unsupported behavior
 
-This document describes the initial release contract. Release preparation is in progress; support claims must be backed by the release's recorded test results.
+This document describes the 0.2.0 contract and the retained verification boundaries. Use each version's [release evidence](https://github.com/TosunDebug/flowproof/releases) for its executed checks; an older version's successful checks do not validate a later version.
 
 ## The oracle belongs to the test author
 
@@ -10,7 +10,7 @@ A completed real Playwright expectation is required for a check. This rejects an
 
 The manifest describes contract coverage. It does not measure all application behavior, all reachable controls, source-code coverage, or overall application correctness. Undefined requirements remain gaps.
 
-## Unsupported in the initial version
+## Unsupported behavior
 
 | Capability | Boundary |
 |---|---|
@@ -30,10 +30,20 @@ The manifest describes contract coverage. It does not measure all application be
 | Automatic screenshots, video, DOM snapshots, or traces | These are not collected by FlowProof. Playwright's separately configured artifacts have their own privacy risks. |
 | Remote evidence storage or team dashboard | Reports are local JSON/HTML files. |
 | Cypress, Selenium, or other runner adapters | Initial integration targets Playwright Test. |
-| CommonJS require entry points | The initial package exposes ESM import entry points. Use the documented ESM consumer setup. |
+| CommonJS require entry points | The package exposes ESM import entry points. The generated demo has its own ESM package boundary inside a CommonJS/no-type parent; it does not add a require API. |
 | General security certification or vulnerability scanning | Flow evidence does not certify security or discover every access-control defect. |
 | Performance benchmarking or production monitoring | The package does not measure real-user performance or monitor production. |
 | Native mobile app testing | A browser flow helper does not provide a native app automation driver. |
+
+## Initialization and terminal diagnostics
+
+`init --demo [new-directory]` creates a new synthetic demo directory. Existing targets, including empty directories, files and links, are refused; no force/overwrite or existing-config merge is supported. The parent directory must already exist. The parent project's package settings, config, source and lockfile are not modified.
+
+Initialization is offline file creation. It does not install packages, download browsers, run tests, discover flows, or accept an external application URL. The generated dedicated Chromium suite uses a packaged loopback fixture; a demo PASS is not a verdict on the consumer's real application or database durability. Dependencies and the browser must be installed separately. Test/report paths belong to the generated demo directory, and its web server refuses an occupied port.
+
+`check <report.json> --explain` presents bounded details from the validated, recomputed result. It retains the existing 0/1/2 exit semantics and reports omitted details explicitly. Fixed issue codes and declared identifiers are diagnostic evidence, not an automatic fix or a stronger freshness/origin guarantee. Arbitrary error text, titles and request data are not added to the terminal output.
+
+`render` rejects the same source/output file and aliases, preserving the JSON input with exit 2. A different existing HTML destination may still be replaced.
 
 ## Conservative outcomes
 
@@ -53,4 +63,4 @@ Inspect any report before uploading it to CI artifacts, a public issue, or a web
 
 ## Runtime and browser claims
 
-Playwright 1.66.1 is the initial integration target. Node 22, 24, and 26 are candidate runtime lines; their appearance in a planned matrix is not proof of compatibility. At the time these documents were prepared, Node 24 was the available local runtime. Supported browser/platform combinations must be listed from actual release validation, with unrun checks marked NOT_RUN.
+Playwright 1.66.1 remains the integration target. The engine range is Node >=22.14.0 <27; the recorded release matrix uses Node 22/24/26. This range does not claim every Node version or operating system was tested. Historical v0.1.0 validation and this version's [v0.2.0 evidence](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) are separate. Browser, package and registry checks must identify the environments where they actually ran, with unrun checks marked NOT_RUN.

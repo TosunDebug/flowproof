@@ -4,7 +4,7 @@ Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
 
-**Yayın durumu: yayımlandı.** [`@tosundebug/flowproof@0.1.0`](https://www.npmjs.com/package/@tosundebug/flowproof/v/0.1.0) npm'de kullanılabilir. Doğrulama sonuçları ve kapsamları için [v0.1.0 sürüm notlarına](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) bakın. Scope içermeyen `flowproof` npm paketi başka bir projedir.
+**Sürüm rehberi: 0.2.0.** Bu talimatlar `@tosundebug/flowproof@0.2.0` içindir. `init --demo` ve `check --explain` komutları 0.2.0 gerektirir; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -15,6 +15,35 @@ Doğru davranışın tanımını siz verirsiniz. FlowProof, adlandırılmış ch
 Doğrulanmış sonuç için aynı tamamlanmış ve gerçekten başarılı test denemesinde bütün gerekli adımlar ile assertion'lar bulunmalıdır. Başka testlerin, önceki retry denemelerinin, repeat çalıştırmalarının veya tarayıcı projelerinin sonuçları eksikleri kapatamaz. Beklenen hata olarak işaretlenmiş test, başarılı akışı doğrulamaz. Sonradan oluşan fixture teardown veya afterEach hatası da sonucu geçersiz kılar.
 
 Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını doğru anlatması test yazarının sorumluluğudur. FlowProof bütün önemli davranışları kendiliğinden keşfetmez ve uygulamanın genel doğruluğunu garanti etmez.
+
+## Hızlı başlangıç: yalıtılmış sentetik demo
+
+Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar 0.2.0 sürümünü hedefler; 0.1.0 kurmak yeni CLI özelliklerini eklemez.
+
+```sh
+npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
+npm exec --no -- flowproof-contracts init --demo
+npm exec --no -- playwright install chromium
+npm --prefix flowproof-demo test
+```
+
+Test komutu başarılı olduktan sonra aynı raporu tüketici kökünden yeniden inceleyebilirsiniz. CI içinde test komutunun sonucunu koruyun ve aynı koşunun raporunu okuyun:
+
+```sh
+npm exec --no -- flowproof-contracts check flowproof-demo/flowproof-report/report.json --explain
+```
+
+`init --demo [new-directory]` varsayılan olarak `flowproof-demo` oluşturur. Hedef henüz bulunmamalı, üst dizini ise mevcut olmalıdır. Mevcut dosya, boş dizin veya link reddedilir; force/overwrite seçeneği yoktur. Ayrı demolar için başka bir yeni dizin seçin.
+
+Oluşturulan dizinin kendi private ESM paket sınırı, manifesti, ayrı `playwright.flowproof.config.ts` yapılandırması, `save.flow.ts` testi, sunucu giriş dosyası, README'si ve ignore kuralları vardır. Ana projenin paket ayarları, Playwright yapılandırması, kaynak dosyaları veya lockfile'ı değişmez. CommonJS veya type alanı olmayan bir ana proje bu ESM demoyu barındırabilir; bu, kütüphaneye CommonJS `require` API'si eklemez.
+
+Init yalnız dosya yazar. Bağımlılık kurmaz, tarayıcı indirmez, hedef uygulamaya erişmez ve test çalıştırmaz. Başarı mesajı testin PASS olduğu anlamına gelmez. Yukarıdaki tarayıcı kurulum komutu, gerektiğinde ayrıca sizin çalıştırdığınız bir adımdır.
+
+Ayrı Chromium suite'i, paket içindeki loopback sunucusunu Playwright üzerinden başlatıp durdurur. Varsayılan port 4173'tür; `FLOWPROOF_DEMO_PORT` ile 1024–65535 aralığında başka port seçilebilir. Dolu portta başka bir sunucu kullanılmaz; çalışma başarısız olur. `npm --prefix flowproof-demo test` komutunu tüketici kökünden çalıştırın. Oluşturulan betik yalnız kendi ayrı yapılandırmasını kullanır ve raporu ancak Playwright başarılı olursa kontrol eder; sıradan uygulama testleri dahil edilmez.
+
+Rapor `flowproof-demo/flowproof-report/report.json`, HTML ise `flowproof-demo/flowproof-report/index.html` yolundadır. Playwright çıktıları `flowproof-demo/test-results` altında kalır. Demo aynı denemede API durumunu, iş sonucunu, arayüz geri bildirimini ve yenilemeden sonraki değeri kontrol eder. Sentetik sunucu belleği kullanır; demo PASS sonucu sizin uygulamanızı veya veritabanı dayanıklılığını doğrulamaz.
+
+Kendi sözleşmelerinizi yazarken ayrı suite sınırını koruyun ve aşağıdaki elle kurulum API'sini kullanın. Oluşturulan demo bir örnektir; uygulamanızın kurallarını otomatik keşfetmez.
 
 ## Sentetik demoyu bu çalışma kopyasında çalıştırın
 
@@ -60,10 +89,10 @@ npx --no-install playwright install chromium
 
 Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz kurulması ayrıca doğrulanır.
 
-Yayımlanmış sürümü tüketici projenize npm üzerinden kurun:
+Bu rehberde anlatılan sürümü registry üzerinden kurmak için:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.1.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
 ```
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
@@ -214,15 +243,20 @@ Offline kontrol, raporun güncelliğini, mevcut commit veya çalıştırmaya ait
 |---|---|
 | `flowproof-contracts validate flows.json` | JSON manifestini doğrular. |
 | `flowproof-contracts check flowproof-report/report.json` | Kanıt kapısını yeniden hesaplar. |
+| `flowproof-contracts check flowproof-report/report.json --explain` | Doğrulanmış sorunları ve karşılanmamış zorunlulukları terminalde açıklar. |
 | `flowproof-contracts render flowproof-report/report.json flowproof.html` | Yerel HTML raporu üretir. |
 
 CLI JSON dosyası kabul eder. TypeScript manifest modülünü `validate` ile kontrol etmek için önce JSON karşılığı gerekir.
 
 `check` çıkış kodları: `0` doğrulanmış sözleşme, `1` karşılanmamış zorunluluk, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
 
+`--explain` seçeneğini rapor dosya adından sonra yazın. Çıkış kodları değişmez; yeniden hesaplanan sonuçtan sabit issue-code açıklamalarını, senaryo/proje kimliklerini, eksik veya başarısız zorunlulukları ve ilgili eşleşmemiş test referanslarını gösterir. Ayrıntılı çıktı sınırlıdır ve gösterilmeyen öğe sayısını açıkça bildirir. Etiketlerdeki terminal kontrol karakterleri kaçışlanır; ham hata mesajları, test başlıkları ve istek verisi eklenmez. Açıklama raporun güncelliğini kanıtlamaz ve yetersiz bir oracle'ı doğru hale getirmez.
+
+`render`, çıkışın giriş raporuyla aynı dosya veya onun bir alias'ı olmasını reddeder: `2` ile çıkar ve JSON kaynağını korur. Farklı bir mevcut HTML dosyasına yeniden render yapılması desteklenmeye devam eder.
+
 Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false` seçilirse son tamamlanmış başarılı deneme değerlendirilebilir; flaky işareti raporda korunur. Farklı retry denemelerinin assertion'ları birleştirilmez.
 
-İlk sürümde sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
+Sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
 GitHub Action, `TosunDebug/flowproof@v0.1.0` referansıyla kullanılabilir. Sabit kod referansı için `79679acc4b95c74ab8a369783736a89f9d0593ce` commit'ini kullanın. Rapor kapısı belgelenen Node 24 hosted CI çalıştırmalarında geçti; ayrıntılar [sürüm notlarında](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0). Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
 
@@ -234,9 +268,11 @@ Playwright'ın kendi artifact'leri ayrı yapılandırılır ve hassas bilgi içe
 
 ## Uyumluluk ve yayın kanıtı
 
-Başlangıç entegrasyon hedefi Playwright 1.66.1. Node 22, 24 ve 26 aday runtime hatlarıdır; belgeler hazırlanırken yerelde yalnız Node 24 mevcuttu. Planlanan matris, çalıştırılmış destek matrisi değildir.
+Entegrasyon hedefi Playwright 1.66.1 olarak kalır. Paketin engine aralığı Node `>=22.14.0 <27`; kaydedilmiş sürüm matrisi Node 22/24/26 hatlarını kullanır. Engine aralığı, aradaki her Node sürümünün test edildiğini kanıtlamaz.
 
-İlk sürüm gerçek runtime/tarayıcı kontrollerini, bağımsız incelemeyi, paket arşivinden tüketici kurulumunu, registry kurulumunu ve dış CI sonucunu ayrı kaydetmelidir. Çalıştırılmayanlar NOT_RUN olarak kalır.
+Tarihsel [v0.1.0 yayın kanıtı](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0), Ubuntu Node 22.24.0, 24.24.0 ve 26.15.0 ile Windows Node 24.24.0 üzerinde 43 unit ve 30 gerçek runner testini kaydeder. Tarayıcı ve paket arşivinden tüketici kontrolleri iki Node 24 ortamında çalıştı; Node 22/26'da bu adımlar NOT_RUN kaldı. Ayrı registry tüketici kontrolü Windows Node v24.19.0 ve Chromium ile yapıldı.
+
+Bu sürümün gerçekten çalıştırılmış kontrolleri, ortamı, bağımsız incelemesi, paket/registry kurulumu ve dış CI sonucu için [v0.2.0 yayın kanıtını](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) kullanın. Önceki sürümün başarılı kontrolleri sonraki sürümün doğrulaması değildir. Çalıştırılmayanlar NOT_RUN olarak kalır.
 
 ## Lisans
 

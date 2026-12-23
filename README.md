@@ -4,7 +4,7 @@ Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
 
-**Release status: published.** [`@tosundebug/flowproof@0.1.0`](https://www.npmjs.com/package/@tosundebug/flowproof/v/0.1.0) is available on npm. See the [v0.1.0 release notes](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) for verification results and their scope. The unscoped `flowproof` package is a different project.
+**Version guide: 0.2.0.** These instructions target `@tosundebug/flowproof@0.2.0`. The `init --demo` and `check --explain` commands require 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 [Türkçe rehber](docs/README.tr.md) · [Scope and limitations](docs/NOT_SUPPORTED.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -15,6 +15,35 @@ You define the contract. FlowProof requires actual Playwright expectations for n
 A verified result requires every required step and assertion in the same complete passing attempt. Earlier attempts, other tests, repeated runs, and other browser projects cannot supply missing obligations. A test marked as an expected failure cannot verify the flow. Later fixture teardown or afterEach errors still invalidate the result.
 
 An empty check callback fails. The meaning of an assertion remains your responsibility: FlowProof cannot decide whether your test expresses the correct business rule or whether your manifest covers every important operation. See [NOT_SUPPORTED](docs/NOT_SUPPORTED.md).
+
+## Quick start: an isolated synthetic demo
+
+Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.2.0; installing 0.1.0 does not add the new CLI features.
+
+```sh
+npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
+npm exec --no -- flowproof-contracts init --demo
+npm exec --no -- playwright install chromium
+npm --prefix flowproof-demo test
+```
+
+After that test command succeeds, you can inspect the same report again from the consumer root. In CI, retain the test command's result and read the report from that same run:
+
+```sh
+npm exec --no -- flowproof-contracts check flowproof-demo/flowproof-report/report.json --explain
+```
+
+`init --demo [new-directory]` creates `flowproof-demo` by default. The target must not exist, and its parent directory must already exist. An existing file, empty directory, or link is refused; there is no force/overwrite option. Choose another new directory to keep separate demos.
+
+The generated directory has its own private ESM package boundary, manifest, dedicated `playwright.flowproof.config.ts`, `save.flow.ts`, server entry point, README and ignore rules. It does not change the parent project's package settings, Playwright configuration, source files or lockfile. A CommonJS or no-type parent can contain this ESM demo; this does not add a CommonJS `require` API to the library.
+
+Initialization only writes files. It does not install dependencies, download browsers, access a target application, or run a test. Its success message is not a test PASS. The browser-install command above is a separate action you run when needed.
+
+The dedicated Chromium suite starts and stops the packaged loopback server through Playwright. Port 4173 is the default; `FLOWPROOF_DEMO_PORT` can select another port from 1024 to 65535. An occupied port fails instead of reusing an unrelated server. Run `npm --prefix flowproof-demo test` from the consumer root. The generated script uses only its dedicated configuration and checks the report only if Playwright succeeds; ordinary application tests are not included.
+
+The report is `flowproof-demo/flowproof-report/report.json`, with HTML at `flowproof-demo/flowproof-report/index.html`. Playwright artifacts stay under `flowproof-demo/test-results`. The demo checks API status, business result, UI feedback and the value after reload in one attempt. It uses synthetic server-memory data; a demo PASS does not verify your application or database durability.
+
+To author your own contracts, keep the dedicated-suite boundary and use the manual API below. The generated demo is an example, not automatic discovery of your application's rules.
 
 ## Try the synthetic demo from this checkout
 
@@ -60,10 +89,10 @@ npx --no-install playwright install chromium
 
 This validates a local packed artifact. A clean installation from the public registry is a separate release check.
 
-Install the published version from npm in your consumer project:
+For a registry installation of the version described by this guide, use:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.1.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
 ```
 
 Do not use the unscoped npm package as a substitute.
@@ -214,15 +243,20 @@ An offline check does not prove the report's freshness, its association with the
 |---|---|
 | `flowproof-contracts validate flows.json` | Validate a JSON manifest. |
 | `flowproof-contracts check flowproof-report/report.json` | Recompute the evidence gate. |
+| `flowproof-contracts check flowproof-report/report.json --explain` | Explain validated issues and unmet obligations in the terminal. |
 | `flowproof-contracts render flowproof-report/report.json flowproof.html` | Render a local HTML report. |
 
 The CLI accepts JSON files; a TypeScript manifest module must first be represented as JSON for `validate`.
 
 The `check` command exits with `0` for a verified contract, `1` for unmet obligations, and `2` for malformed input or processing errors. Use `npx --no-install flowproof-contracts` in an installed consumer so a missing local binary cannot resolve an unrelated registry package.
 
+Place `--explain` after the report filename. It keeps the same exit codes and uses the recomputed result, showing fixed issue-code explanations, scenario/project identifiers, missing or failed obligations and relevant unmapped test references. Detailed output is bounded and explicitly reports omitted items. Terminal controls in labels are escaped; raw error messages, titles and request data are not added. Explanation does not establish report freshness or make an inadequate oracle correct.
+
+`render` refuses an output that is the input report itself or an alias of it: it exits with `2` and keeps the JSON source. Rendering to a different existing HTML file remains supported.
+
 Flaky retries fail by default. Reporter option `failOnFlaky: false` permits evaluation of a complete latest passing attempt while retaining the flaky flag. It never combines obligations across retries.
 
-Sharding and blob-report merging are unsupported in this initial version. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
+Sharding and blob-report merging are unsupported. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
 
 The GitHub Action is available as `TosunDebug/flowproof@v0.1.0`. Pin `79679acc4b95c74ab8a369783736a89f9d0593ce` for an immutable code reference. Its report gate passed in the documented Node 24 hosted CI runs; see the [release notes](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0). Marketplace listing is separate and is not claimed.
 
@@ -234,9 +268,11 @@ Playwright's own artifacts are separate. Keep the manifest synthetic, inspect ge
 
 ## Compatibility and release evidence
 
-Playwright 1.66.1 is the initial integration target. Node 22, 24, and 26 are candidate runtime lines; only Node 24 was available locally when these documents were prepared. A planned matrix is not a tested support matrix.
+The integration target remains Playwright 1.66.1. The package engine range remains Node `>=22.14.0 <27`; the recorded release matrix uses the Node 22/24/26 lines. An engine range is not proof that every intervening Node release was tested.
 
-The first release must list its actual runtime/browser checks, independent review, packed-consumer test, registry installation, and external CI result. Unrun checks remain NOT_RUN.
+Historical [v0.1.0 release evidence](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) records 43 unit and 30 real-runner tests on Ubuntu Node 22.24.0, 24.24.0 and 26.15.0, and Windows Node 24.24.0. Browser and packed-consumer checks ran on the two Node 24 environments; those steps were NOT_RUN on Node 22/26. Its separate registry consumer was Windows Node v24.19.0 with Chromium.
+
+Use the [v0.2.0 release evidence](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) for this version's actual checks, environment, independent review, package/registry installation and external CI results. The earlier version's successful checks are not validation of a later version. Unrun checks remain NOT_RUN.
 
 ## License
 

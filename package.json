@@ -1,6 +1,6 @@
 {
   "name": "@tosundebug/flowproof",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Explicit flow contracts and conservative assertion evidence for Playwright.",
   "type": "module",
   "license": "MIT",

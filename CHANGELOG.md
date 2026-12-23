@@ -1,27 +1,61 @@
-# Changelog
+# Changelog / Değişiklik kaydı
 
-Changes follow semantic versioning. The first release is still being prepared.
+Version entries describe behavior changes. Actual runtime/browser, package, registry and CI results belong to the linked release evidence; unrun checks remain NOT_RUN. English and Turkish sections describe the same material scope.
 
-## Unreleased
+Sürüm kayıtları davranış değişikliklerini anlatır. Gerçek runtime/tarayıcı, paket, registry ve CI sonuçları bağlantılı yayın kanıtında tutulur; çalıştırılmayanlar NOT_RUN kalır. English ve Türkçe bölümleri aynı maddi kapsamı anlatır.
 
-### Initial scope
+## 0.2.0
 
-- Versioned manifests with explicit flow, scenario, required-step, and required-assertion IDs.
-- A Playwright Test fixture for named interactions and checks containing real Playwright expectations.
-- Conservative same-attempt evidence evaluation across tests, retries, repeats, workers, and projects.
-- JSON and escaped local HTML reports.
-- A CLI that validates manifests and recomputes report outcomes.
-- A synthetic CRUD example and failure-oriented acceptance tests.
-- A local-report GitHub Action wrapper.
+### English
 
-### Boundaries
+Added:
 
-- Sharding and blob-report merging are unsupported.
-- Flaky outcomes fail by default.
-- Unmapped tests in a dedicated FlowProof suite fail the gate.
-- Transient nested expectation failures inside retrying assertion containers are not supported as successful evidence.
-- Application semantics remain the test author's responsibility.
+- Offline `flowproof-contracts init --demo [new-directory]`, defaulting to `flowproof-demo`. It creates a dedicated synthetic Chromium suite with an independent private ESM package boundary, local server lifecycle and local report paths. It refuses an existing target and leaves parent package/config/source/lock files unchanged. It does not install dependencies or browsers, access a real application or run tests during initialization.
+- `flowproof-contracts check <report.json> --explain`: deterministic, bounded descriptions of validated issue codes and unmet obligations, with escaped terminal labels and explicit omitted counts. It recomputes the gate and retains 0/1/2 exit behavior.
 
-### Release validation
+Fixed:
 
-The implemented scope, executed checks, runtime/browser matrix, packed-consumer installation, registry installation, public release, and CI result must be confirmed before assigning a released version to this entry. This section is a preparation record, not a claim that a package or release is already available.
+- `render` rejects using the input report itself, including aliases, as its output. Rejection exits with 2 and preserves the JSON source. Rendering to a different existing HTML destination remains supported.
+
+Preserved:
+
+- Manifest/evidence schema version 1, same-attempt obligations, conservative final status, default flaky rejection, package identity, peer range and minimum runtime contract.
+- The three-file manual ESM example remains available. A generated demo PASS does not verify a consumer's application or database durability.
+
+Validation: see the [0.2.0 release evidence](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) for the checks actually executed on this version. Historical 0.1.0 results are not a 0.2.0 PASS claim.
+
+### Türkçe
+
+Eklenenler:
+
+- Varsayılan hedefi `flowproof-demo` olan, çevrimdışı `flowproof-contracts init --demo [new-directory]`. Bağımsız private ESM paket sınırı, yerel sunucu yaşam döngüsü ve yerel rapor yollarıyla ayrı bir sentetik Chromium suite'i oluşturur. Mevcut hedefi reddeder; ana projenin paket/config/kaynak/lock dosyalarını değiştirmez. Init sırasında bağımlılık veya tarayıcı kurmaz, gerçek uygulamaya erişmez ve test çalıştırmaz.
+- `flowproof-contracts check <report.json> --explain`: doğrulanmış issue kodları ve karşılanmamış zorunluluklar için deterministik, sınırlı açıklamalar; kaçışlanmış terminal etiketleri ve açık gösterilmeyen öğe sayıları. Kanıt kapısını yeniden hesaplar, 0/1/2 çıkış davranışını korur.
+
+Düzeltilenler:
+
+- `render`, giriş raporunun kendisinin veya alias'larının çıkış olarak kullanılmasını reddeder. Ret sonucu 2 ile çıkar ve JSON kaynağını korur. Farklı bir mevcut HTML hedefine yeniden render desteklenmeye devam eder.
+
+Korunanlar:
+
+- Manifest/kanıt şeması sürüm 1, aynı denemede tamamlanan zorunluluklar, temkinli nihai durum, varsayılan flaky reddi, paket kimliği, peer aralığı ve minimum runtime sözleşmesi.
+- Üç dosyalı elle kurulum ESM örneği kullanılabilir. Oluşturulan demonun PASS sonucu, tüketicinin uygulamasını veya veritabanı dayanıklılığını doğrulamaz.
+
+Doğrulama: bu sürümde gerçekten çalıştırılmış kontroller [0.2.0 yayın kanıtında](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) yer alır. Tarihsel 0.1.0 sonuçları, 0.2.0 için PASS iddiası değildir.
+
+## 0.1.0 — 2026-12-23
+
+### English
+
+Initial scope: versioned flow/scenario/step/assertion manifests; Playwright fixtures using real expectations; same-attempt evaluation across tests, retries, repeats, workers and projects; minimal JSON and escaped HTML; validate/check/render CLI; synthetic CRUD and negative controls; local-report composite Action; MIT and contribution/security documentation.
+
+Boundaries: no sharding/blob merge; flaky results and unmapped dedicated-suite tests fail by default; transient failed expectations inside retry containers do not become verified evidence; business semantics and manifest completeness remain the author's responsibility.
+
+Recorded evidence: 43 unit and 30 real-runner integration tests across four hosted jobs. Ubuntu/Windows Node 24 jobs also ran 21 demo tests across three browsers, four intended negative controls plus one repaired control, the packed consumer and the Action gate. Node 22/26 browser/package steps were NOT_RUN. A separate Windows Node v24.19.0/Chromium registry consumer verified 32 installed package files, the README example and CLI check/render. Source/tag/tarball history remains unchanged. See the [0.1.0 release](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) for exact versions and evidence.
+
+### Türkçe
+
+İlk kapsam: sürümlü flow/scenario/step/assertion manifestleri; gerçek beklenti kullanan Playwright fixture'ları; test, retry, repeat, worker ve projeler arasında aynı denemeye bağlı değerlendirme; sınırlı JSON ve kaçışlanmış HTML; validate/check/render CLI; sentetik CRUD ve olumsuz kontroller; yerel rapor kullanan composite Action; MIT ve katkı/güvenlik belgeleri.
+
+Sınırlar: sharding/blob merge yoktur; flaky sonuçlar ve ayrı suite'teki eşleşmemiş testler varsayılan olarak başarısızdır; retry konteynerlerindeki geçici başarısız beklentiler doğrulanmış kanıta dönüşmez; iş kuralının anlamı ve manifestin eksiksizliği yazarın sorumluluğundadır.
+
+Kaydedilmiş kanıt: dört hosted job'da 43 unit ve 30 gerçek runner entegrasyon testi. Ubuntu/Windows Node 24 job'ları ayrıca üç tarayıcıda 21 demo testini, dört amaçlı olumsuz kontrol ve bir düzeltilmiş kontrolü, paket arşivinden tüketici kurulumunu ve Action kapısını çalıştırdı. Node 22/26 tarayıcı/paket adımları NOT_RUN kaldı. Ayrı Windows Node v24.19.0/Chromium registry tüketicisi 32 kurulu paket dosyasını, README örneğini ve CLI check/render akışını doğruladı. Kaynak/tag/tarball tarihçesi değiştirilmedi. Kesin sürümler ve kanıtlar için [0.1.0 yayınına](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0) bakın.
