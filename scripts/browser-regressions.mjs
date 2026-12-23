@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import assert from 'node:assert/strict';
-const root=resolve('.tmp/browser-regressions');
+const root=resolve(process.env.FLOWPROOF_REGRESSION_DIR??'.tmp/browser-regressions');
 mkdirSync(root,{recursive:true});
 const cases=[
  {name:'lost-save',mode:'lost-save',expected:201,assertion:'persisted'},
@@ -14,7 +14,7 @@ const cases=[
 const receipts=[];
 for(const c of cases){
  const output=join(root,c.name);mkdirSync(output,{recursive:true});
- const result=spawnSync(process.execPath,['node_modules/playwright/cli.js','test','-c','examples/crud/playwright.config.ts','--grep','saves and persists'],{
+ const result=spawnSync(process.execPath,['node_modules/playwright/cli.js','test','-c','examples/crud/playwright.config.ts','--grep','saves and persists','--output',join(output,'test-results')],{
   cwd:process.cwd(),encoding:'utf8',timeout:45000,
   env:{...process.env,FLOWPROOF_DEMO_SINGLE:'1',FLOWPROOF_BROWSER:'chromium',FLOWPROOF_FAULT:c.mode,FLOWPROOF_EXPECT_STATUS:String(c.expected),FLOWPROOF_DEMO_PORT:'4186',FLOWPROOF_REPORT_DIR:output}
  });

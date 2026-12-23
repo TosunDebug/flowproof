@@ -4,6 +4,20 @@ Version entries describe behavior changes. Actual runtime/browser, package, regi
 
 Sürüm kayıtları davranış değişikliklerini anlatır. Gerçek runtime/tarayıcı, paket, registry ve CI sonuçları bağlantılı yayın kanıtında tutulur; çalıştırılmayanlar NOT_RUN kalır. English ve Türkçe bölümleri aynı maddi kapsamı anlatır.
 
+## 0.3.0
+
+### English
+
+- Added optional `--expect-manifest` and `--expect-commit` to `check`. The independently supplied canonical contract and exact full 40/64-hex revision must match the validated report; missing or mismatched declared identity fails even when the embedded contract passes.
+- Added optional composite Action inputs and independently exported demo manifest checks in CI. CLI, Action-wrapper and packed-consumer controls cover matching, mismatched and invalid expectations.
+- Preserved schema version 1, default check output, 0/1/2 semantics, init/render, dependency ranges and same-attempt evaluation. Identity matches are consistency controls, not signatures or origin/freshness verification, and never rescue failed evidence.
+
+### Türkçe
+
+- `check` için isteğe bağlı `--expect-manifest` ve `--expect-commit` eklendi. Bağımsız verilen kanonik sözleşme ve tam 40/64 hex revizyon doğrulanmış raporla eşleşmelidir; gömülü sözleşme geçse bile eksik veya uyuşmayan beyan edilen kimlik başarısız olur.
+- İsteğe bağlı composite Action girdileri ve CI'da bağımsız dışa aktarılmış demo manifesti kontrolleri eklendi. CLI, Action wrapper ve paket tüketicisi kontrolleri eşleşen, uyuşmayan ve geçersiz beklentileri kapsar.
+- Şema sürüm 1, varsayılan check çıktısı, 0/1/2 anlamları, init/render, bağımlılık aralıkları ve aynı denemeye bağlı değerlendirme korundu. Kimlik eşleşmeleri tutarlılık kontrolüdür; imza veya kaynak/güncellik doğrulaması değildir ve başarısız kanıtı geçirmez.
+
 ## 0.2.0
 
 ### English

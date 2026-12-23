@@ -1,6 +1,6 @@
 # Scope and unsupported behavior
 
-This document describes the 0.2.0 contract and the retained verification boundaries. Use each version's [release evidence](https://github.com/TosunDebug/flowproof/releases) for its executed checks; an older version's successful checks do not validate a later version.
+This document describes the 0.3.0 contract and the retained verification boundaries. Use each version's [release evidence](https://github.com/TosunDebug/flowproof/releases) for its executed checks; an older version's successful checks do not validate a later version.
 
 ## The oracle belongs to the test author
 
@@ -22,7 +22,7 @@ The manifest describes contract coverage. It does not measure all application be
 | Retrying assertion containers | Nested transient failures from expect.toPass, expect.poll, or custom retry helpers are not interpreted as eventually successful evidence. The reporter conservatively rejects failed nested expectations. |
 | Node assert or custom assertions alone inside a check | Unsupported as verification evidence. Use a real Playwright expect assertion. |
 | Custom reporter event injection | Evidence is not a trust boundary against a malicious test author or forged execution data. |
-| Offline report freshness or origin verification | The CLI cannot prove that evidence belongs to the current commit/run or came from a trusted runner. CI must check a fresh output produced by the same current job. |
+| Offline report freshness or origin verification | Optional expected-manifest and expected-commit comparisons check declared identities, not actual provenance or freshness. A same-commit stale or forged report can still match. CI must check fresh output from the same current job. |
 | Mixed ordinary tests and FlowProof tests | Use a dedicated suite. Unmapped tests cause the strict evidence gate to fail. |
 | Tests marked as expected failures | They do not verify a successful flow, even if Playwright considers the expected failure acceptable. |
 | Direct database access | No database connector or privileged read adapter is included. A future adapter requires an explicit test-only contract. |
@@ -42,6 +42,8 @@ The manifest describes contract coverage. It does not measure all application be
 Initialization is offline file creation. It does not install packages, download browsers, run tests, discover flows, or accept an external application URL. The generated dedicated Chromium suite uses a packaged loopback fixture; a demo PASS is not a verdict on the consumer's real application or database durability. Dependencies and the browser must be installed separately. Test/report paths belong to the generated demo directory, and its web server refuses an occupied port.
 
 `check <report.json> --explain` presents bounded details from the validated, recomputed result. It retains the existing 0/1/2 exit semantics and reports omitted details explicitly. Fixed issue codes and declared identifiers are diagnostic evidence, not an automatic fix or a stronger freshness/origin guarantee. Arbitrary error text, titles and request data are not added to the terminal output.
+
+The optional `--expect-manifest` and `--expect-commit` options compare an independently supplied validated JSON contract and a full 40/64-hex declared revision. Neither authenticates the evidence, proves its age or overrides failed evidence. A missing or mismatched declared identity fails the gate; invalid expectations are input errors. The composite Action exposes the same opt-in inputs.
 
 `render` rejects the same source/output file and aliases, preserving the JSON input with exit 2. A different existing HTML destination may still be replaced.
 
@@ -63,4 +65,4 @@ Inspect any report before uploading it to CI artifacts, a public issue, or a web
 
 ## Runtime and browser claims
 
-Playwright 1.66.1 remains the integration target. The engine range is Node >=22.14.0 <27; the recorded release matrix uses Node 22/24/26. This range does not claim every Node version or operating system was tested. Historical v0.1.0 validation and this version's [v0.2.0 evidence](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) are separate. Browser, package and registry checks must identify the environments where they actually ran, with unrun checks marked NOT_RUN.
+Playwright 1.66.1 remains the integration target. The engine range is Node >=22.14.0 <27; the recorded release matrix uses Node 22/24/26. This range does not claim every Node version or operating system was tested. Historical v0.1.0 and v0.2.0 validation and later [version-specific evidence](https://github.com/TosunDebug/flowproof/releases) are separate. Browser, package and registry checks must identify the environments where they actually ran, with unrun checks marked NOT_RUN.

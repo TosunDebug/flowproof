@@ -4,7 +4,7 @@ Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
 
-**Sürüm rehberi: 0.2.0.** Bu talimatlar `@tosundebug/flowproof@0.2.0` içindir. `init --demo` ve `check --explain` komutları 0.2.0 gerektirir; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
+**Sürüm rehberi: 0.3.0.** Bu talimatlar `@tosundebug/flowproof@0.3.0` içindir. İsteğe bağlı `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -18,10 +18,10 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar 0.2.0 sürümünü hedefler; 0.1.0 kurmak yeni CLI özelliklerini eklemez.
+Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.3.0 sürümünü hedefler; eski sürümlerde yeni kimlik kontrolleri yoktur.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -92,7 +92,7 @@ Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz 
 Bu rehberde anlatılan sürümü registry üzerinden kurmak için:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.2.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
 ```
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
@@ -237,7 +237,7 @@ Varsayılan dosyalar `flowproof-report/report.json` ve `flowproof-report/index.h
 
 JSON zarfı `schemaVersion`, `manifest`, `run` ve `result` alanlarını içerir. CLI, giriş verisini doğrular; sonucu manifest ve çalıştırma kanıtından yeniden hesaplar. Kaydedilmiş `result.passed` alanına güvenerek karar vermez.
 
-Offline kontrol, raporun güncelliğini, mevcut commit veya çalıştırmaya ait olduğunu ya da kaynağını kanıtlamaz. CI'da aynı güncel job'un ürettiği raporu kontrol edin ve yeni bir çıktı klasörü kullanın; eski başarılı dosya, yapılmamış bir çalıştırmanın yerine geçmemelidir.
+Offline kontrol, raporun güncelliğini, gerçekten mevcut commit veya çalıştırmaya ait olduğunu ya da kaynağını kanıtlamaz. İsteğe bağlı kimlik kontrolleri yalnız beyan edilen değerleri karşılaştırır. CI'da aynı güncel job'un ürettiği raporu kontrol edin ve yeni bir çıktı klasörü kullanın; eski başarılı dosya, yapılmamış bir çalıştırmanın yerine geçmemelidir.
 
 | Komut | Amaç |
 |---|---|
@@ -248,9 +248,25 @@ Offline kontrol, raporun güncelliğini, mevcut commit veya çalıştırmaya ait
 
 CLI JSON dosyası kabul eder. TypeScript manifest modülünü `validate` ile kontrol etmek için önce JSON karşılığı gerekir.
 
-`check` çıkış kodları: `0` doğrulanmış sözleşme, `1` karşılanmamış zorunluluk, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
+`check` çıkış kodları: `0` doğrulanmış kanıt ve istenen tüm kimlik kontrolleri, `1` karşılanmamış zorunluluk veya kimlik beklentisi, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
 
 `--explain` seçeneğini rapor dosya adından sonra yazın. Çıkış kodları değişmez; yeniden hesaplanan sonuçtan sabit issue-code açıklamalarını, senaryo/proje kimliklerini, eksik veya başarısız zorunlulukları ve ilgili eşleşmemiş test referanslarını gösterir. Ayrıntılı çıktı sınırlıdır ve gösterilmeyen öğe sayısını açıkça bildirir. Etiketlerdeki terminal kontrol karakterleri kaçışlanır; ham hata mesajları, test başlıkları ve istek verisi eklenmez. Açıklama raporun güncelliğini kanıtlamaz ve yetersiz bir oracle'ı doğru hale getirmez.
+
+### Beklenen sözleşmeyi ve revizyonu kontrol edin
+
+Bağımsız yazılmış güncel JSON manifestini `--expect-manifest current-flows.json` ile verin. FlowProof iki manifesti doğrular ve kanonik özetlerini karşılaştırır. Alan ve zorunluluk sıralamasındaki farklar uyuşmazlık oluşturmaz; sözleşme değişiklikleri oluşturur. Yalnız eski gömülü sözleşmesini geçen rapor bu kapıda başarısız olur.
+
+`--expect-commit` ile tam 40 veya 64 hex karakterli revizyonu verin (büyük/küçük harf duyarsız). Reporter mevcut olduğunda desteklenen `GITHUB_SHA` değerini kaydeder. Eksik, kısaltılmış veya farklı kaydedilmiş revizyon kapıyı başarısız kılar. Beklenen manifesti kontrol edilen rapordan üretmeyin.
+
+Aşağıdaki örnek tam revizyonu CI job'unuzdaki beklenen revizyonla değiştirin:
+
+```sh
+npx --no-install flowproof-contracts check flowproof-report/report.json --expect-manifest current-flows.json --expect-commit 0123456789abcdef0123456789abcdef01234567 --explain
+```
+
+İki seçenek bağımsızdır, rapor yolundan sonra istenen sırada verilebilir ve `--explain` ile birleştirilebilir. Her seçenek yalnız bir kez kullanılabilir. Beklentilerin eşleşmesi başarısız kanıtı geçirmez. Geçerli uyuşmazlık veya eksik kaydedilmiş revizyon 1; geçersiz beklenen manifest, tam revizyon veya seçenek biçimi 2 ile çıkar. Yalnız eşleşme durumları yazdırılır; verilen kimlikler ve manifest içeriği yazdırılmaz.
+
+Bunlar tutarlılık kontrolleridir; imza, kaynak veya güncellik doğrulaması değildir. Aynı revizyon ve sözleşmeye ait eski rapor yine eşleşebilir; aynı güncel job'dan taze çıktı kullanın.
 
 `render`, çıkışın giriş raporuyla aynı dosya veya onun bir alias'ı olmasını reddeder: `2` ile çıkar ve JSON kaynağını korur. Farklı bir mevcut HTML dosyasına yeniden render yapılması desteklenmeye devam eder.
 
@@ -258,7 +274,15 @@ Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false
 
 Sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
-GitHub Action, `TosunDebug/flowproof@v0.1.0` referansıyla kullanılabilir. Sabit kod referansı için `79679acc4b95c74ab8a369783736a89f9d0593ce` commit'ini kullanın. Rapor kapısı belgelenen Node 24 hosted CI çalıştırmalarında geçti; ayrıntılar [sürüm notlarında](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0). Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
+0.3.0 GitHub Action, isteğe bağlı `expected-manifest` (workspace'e göre JSON yolu) ve `expected-commit` (tam revizyon) girdilerini ekler. Varsayılan olarak ikisi de boştur; önceki davranış korunur. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.3.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
+
+```yaml
+- uses: TosunDebug/flowproof@v0.3.0
+  with:
+    report: flowproof-report/report.json
+    expected-manifest: current-flows.json
+    expected-commit: ${{ github.sha }}
+```
 
 ## Veri sınırı
 
@@ -272,7 +296,7 @@ Entegrasyon hedefi Playwright 1.66.1 olarak kalır. Paketin engine aralığı No
 
 Tarihsel [v0.1.0 yayın kanıtı](https://github.com/TosunDebug/flowproof/releases/tag/v0.1.0), Ubuntu Node 22.24.0, 24.24.0 ve 26.15.0 ile Windows Node 24.24.0 üzerinde 43 unit ve 30 gerçek runner testini kaydeder. Tarayıcı ve paket arşivinden tüketici kontrolleri iki Node 24 ortamında çalıştı; Node 22/26'da bu adımlar NOT_RUN kaldı. Ayrı registry tüketici kontrolü Windows Node v24.19.0 ve Chromium ile yapıldı.
 
-Bu sürümün gerçekten çalıştırılmış kontrolleri, ortamı, bağımsız incelemesi, paket/registry kurulumu ve dış CI sonucu için [v0.2.0 yayın kanıtını](https://github.com/TosunDebug/flowproof/releases/tag/v0.2.0) kullanın. Önceki sürümün başarılı kontrolleri sonraki sürümün doğrulaması değildir. Çalıştırılmayanlar NOT_RUN olarak kalır.
+Tarihsel v0.2.0 dahil, gerçekten çalıştırılmış kontroller, ortam, bağımsız inceleme, paket/registry kurulumu ve dış CI sonucu için [sürüme özgü yayın kanıtını](https://github.com/TosunDebug/flowproof/releases) kullanın. Önceki sürümün başarılı kontrolleri sonraki sürümün doğrulaması değildir. Çalıştırılmayanlar NOT_RUN olarak kalır.
 
 ## Lisans
 

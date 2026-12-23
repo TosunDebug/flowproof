@@ -206,3 +206,114 @@ test('render still replaces a different HTML output and preserves source JSON', 
   assert.deepEqual(readFileSync(path), original);
   assert.match(readFileSync(output, 'utf8'), /Contract gate passed/);
 });
+
+
+const EXPECTED_COMMIT = 'a'.repeat(40);
+function boundFixture() {
+  const data = fixture();
+  data.run.commit = EXPECTED_COMMIT;
+  return data;
+}
+test('binding: canonical manifest and exact full commit accept matching evidence', () => {
+  const data = boundFixture();
+  const expected = structuredClone(data.manifest);
+  expected.flows[0].scenarios[0].requiredAssertions.reverse();
+  expected.flows[0].scenarios[0].requiredSteps.reverse();
+  const result = cli('check', file(data), '--expect-commit', EXPECTED_COMMIT.toUpperCase(),
+    '--explain', '--expect-manifest', file(expected));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /gate passed/);
+  assert.match(result.stdout, /Expected manifest: matched/);
+  assert.match(result.stdout, /Expected commit: matched/);
+});
+test('binding: changed current manifest blocks otherwise passing embedded report', () => {
+  const data = boundFixture();
+  const expected = structuredClone(data.manifest);
+  expected.flows[0].scenarios[0].requiredAssertions.push('extraRequirement');
+  const path = file(data);
+  const original = readFileSync(path);
+  const result = cli('check', path, '--expect-manifest', file(expected), '--explain');
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /Expected manifest: mismatch/);
+  assert.match(result.stdout, /gate failed/);
+  assert.doesNotMatch(result.stdout, /gate passed/);
+  assert.deepEqual(readFileSync(path), original);
+});
+test('binding: missing, abbreviated and different reported commits fail without echoing values', () => {
+  for (const commit of [undefined, 'a'.repeat(7), 'b'.repeat(40)]) {
+    const data = fixture();
+    if (commit !== undefined) data.run.commit = commit;
+    const result = cli('check', file(data), '--expect-commit', EXPECTED_COMMIT);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stdout, /Expected commit: (missing|mismatch)/);
+    assert.match(result.stdout, /gate failed/);
+    assert.ok(!(result.stdout + result.stderr).includes(EXPECTED_COMMIT));
+    if (commit) assert.ok(!(result.stdout + result.stderr).includes(commit));
+  }
+});
+test('binding: both checks report independently and cannot rescue failed evidence', () => {
+  const data = boundFixture();
+  const expected = structuredClone(data.manifest);
+  expected.flows[0].scenarios[0].requiredAssertions.push('extraRequirement');
+  const mismatches = cli('check', file(data), '--expect-manifest', file(expected),
+    '--expect-commit', 'b'.repeat(40));
+  assert.equal(mismatches.status, 1, mismatches.stderr);
+  assert.match(mismatches.stdout, /Expected manifest: mismatch/);
+  assert.match(mismatches.stdout, /Expected commit: mismatch/);
+  data.run.attempts[0].sessions[0].assertions.pop();
+  const failed = cli('check', file(data), '--expect-manifest', file(data.manifest),
+    '--expect-commit', EXPECTED_COMMIT, '--explain');
+  assert.equal(failed.status, 1, failed.stderr);
+  assert.match(failed.stdout, /Expected manifest: matched/);
+  assert.match(failed.stdout, /Expected commit: matched/);
+  assert.match(failed.stdout, /missing_assertion/);
+});
+test('binding: full SHA-256 revision identifiers are supported exactly', () => {
+  const data = fixture();
+  data.run.commit = 'c'.repeat(64);
+  const result = cli('check', file(data), '--expect-commit', data.run.commit);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Expected commit: matched/);
+});
+test('binding: invalid expected manifest, revision or flag syntax is exit 2', () => {
+  const data = boundFixture(), report = file(data), expected = file(data.manifest);
+  for (const flags of [
+    ['--expect-manifest'], ['--expect-manifest', '--explain'],
+    ['--expect-manifest', join(directory, 'not-present.json')],
+    ['--expect-manifest', file({ schemaVersion: 99, flows: [] })],
+    ['--expect-manifest', expected, '--expect-manifest', expected],
+    ['--expect-commit'], ['--expect-commit', 'a'.repeat(7)],
+    ['--expect-commit', 'a'.repeat(41)], ['--expect-commit', 'z'.repeat(40)],
+    ['--expect-commit', EXPECTED_COMMIT, '--expect-commit', EXPECTED_COMMIT],
+    ['--expect-commit', EXPECTED_COMMIT, '--unknown'],
+    ['--expect-commit', 'b'.repeat(40), '--expect-manifest', file({})],
+  ]) {
+    const result = cli('check', report, ...flags);
+    assert.equal(result.status, 2, JSON.stringify(flags));
+    assert.equal(result.stdout, '');
+    assert.doesNotMatch(result.stderr, /gate passed/);
+  }
+});
+test('binding: action wrapper forwards optional checks as literal arguments', () => {
+  const data = boundFixture(), report = file(data), expected = file(data.manifest);
+  const action = fileURLToPath(new URL('../../scripts/action-check.mjs', import.meta.url));
+  const run = (manifest, commit) => spawnSync(process.execPath, [action], {
+    encoding: 'utf8', timeout: 15000,
+    env: { ...process.env, GITHUB_WORKSPACE: directory, FLOWPROOF_INPUT_REPORT: report,
+      FLOWPROOF_EXPECT_MANIFEST: manifest, FLOWPROOF_EXPECT_COMMIT: commit },
+  });
+  const good = run(expected, EXPECTED_COMMIT);
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stdout, /Expected manifest: matched/);
+  assert.match(good.stdout, /Expected commit: matched/);
+  assert.equal(run(expected, 'b'.repeat(40)).status, 1);
+  const changed = structuredClone(data.manifest);
+  changed.flows[0].scenarios[0].requiredAssertions.push('anotherRequirement');
+  const relativeManifest = 'current contract.json';
+  writeFileSync(join(directory, relativeManifest), JSON.stringify(changed));
+  const badManifest = run(relativeManifest, EXPECTED_COMMIT);
+  assert.equal(badManifest.status, 1, badManifest.stderr);
+  assert.match(badManifest.stdout, /Expected manifest: mismatch/);
+  assert.equal(run('', '').status, 0);
+  assert.equal(run(expected, 'invalid').status, 2);
+});

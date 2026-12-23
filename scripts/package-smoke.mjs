@@ -304,6 +304,26 @@ async function runGeneratedExample(parentType, name, demoName, includeLostSave) 
   const explained = cli(label + '-check-from-parent',
     ['check', join(targetName, 'flowproof-report/report.json'), '--explain'], directory);
   assert.match(explained.stdout, /gate passed/);
+  // Read the current authored manifest, not the manifest embedded in the evidence.
+  const exported = run(label + '-export-expected-manifest', ['--input-type=module', '-e',
+    "import {manifest} from './flow-manifest.ts'; process.stdout.write(JSON.stringify(manifest));"], target);
+  const expectedManifest = JSON.parse(exported.stdout);
+  const expectedPath = join(scratch, label + '-expected-manifest.json');
+  writeFileSync(expectedPath, JSON.stringify(expectedManifest));
+  const boundArgs = ['check', join(targetName, 'flowproof-report/report.json'),
+    '--expect-manifest', expectedPath];
+  if (/^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(process.env.GITHUB_SHA ?? ''))
+    boundArgs.push('--expect-commit', process.env.GITHUB_SHA);
+  const bound = cli(label + '-check-expected-contract', boundArgs, directory);
+  assert.match(bound.stdout, /Expected manifest: matched/);
+  if (boundArgs.includes('--expect-commit')) assert.match(bound.stdout, /Expected commit: matched/);
+  expectedManifest.flows[0].scenarios[0].requiredAssertions.push('syntheticNewRequirement');
+  const changedPath = join(scratch, label + '-changed-manifest.json');
+  writeFileSync(changedPath, JSON.stringify(expectedManifest));
+  const mismatch = cli(label + '-reject-changed-contract',
+    ['check', join(targetName, 'flowproof-report/report.json'), '--expect-manifest', changedPath], directory, 1);
+  assert.match(mismatch.stdout, /Expected manifest: mismatch/);
+  assert.match(mismatch.stdout, /gate failed/);
   assert.ok(existsSync(join(target, 'flowproof-report/index.html')));
   assert.ok(existsSync(join(target, 'test-results')));
   assert.deepEqual(snapshot(directory, ['node_modules', targetName]), before,

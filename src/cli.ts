@@ -41,10 +41,59 @@ function rejectSourceOverwrite(input: string, output: string): void {
       (source.ino !== 0n && source.ino === destination.ino && source.dev === destination.dev))
     throw new Error('Input and output identify the same file');
 }
+interface CheckOptions {
+  explain: boolean;
+  expectedManifest?: string;
+  expectedCommit?: string;
+}
+function parseCheckOptions(flags: string[]): CheckOptions {
+  const options: CheckOptions = { explain: false };
+  const seen = new Set<string>();
+  for (let i = 0; i < flags.length; i++) {
+    const flag = flags[i]!;
+    if (seen.has(flag)) throw new Error('Duplicate check option');
+    seen.add(flag);
+    if (flag === '--explain') {
+      options.explain = true;
+    } else if (flag === '--expect-manifest' || flag === '--expect-commit') {
+      const value = flags[++i];
+      if (!value || value.startsWith('-')) throw new Error('Missing check option value');
+      if (flag === '--expect-manifest') {
+        options.expectedManifest = value;
+      } else {
+        if (!/^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(value))
+          throw new Error('Expected a full revision identifier');
+        options.expectedCommit = value.toLowerCase();
+      }
+    } else {
+      throw new Error('Unknown arguments');
+    }
+  }
+  return options;
+}
+/** Compare declared identities only. These checks are not proof of origin or freshness. */
+function checkExpectations(envelope: ReportEnvelope, options: CheckOptions): { passed: boolean; details: string[] } {
+  const details: string[] = [];
+  let passed = true;
+  if (options.expectedManifest !== undefined) {
+    const expected = manifestDigest(readJson(options.expectedManifest));
+    const matches = manifestDigest(envelope.manifest) === expected;
+    details.push('Expected manifest: ' + (matches ? 'matched' : 'mismatch') + '.');
+    passed = passed && matches;
+  }
+  if (options.expectedCommit !== undefined) {
+    const actual = envelope.run.commit;
+    const matches = actual === options.expectedCommit;
+    details.push('Expected commit: ' + (matches ? 'matched' : actual === undefined ? 'missing' : 'mismatch') + '.');
+    passed = passed && matches;
+  }
+  return { passed, details };
+}
+
 export function main(args: string[]): number {
   const [command,input,output] = args;
   if (command === '--help' || command === '-h' || args.length === 0) {
-    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--explain]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract, 2 invalid input. Offline check does not prove freshness.\n');
+    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--explain] [--expect-manifest <manifest.json>] [--expect-commit <full-revision>]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract or identity expectation, 2 invalid input. Offline check does not prove freshness.\n');
     return 0;
   }
   try {
@@ -68,11 +117,22 @@ export function main(args: string[]): number {
       process.stdout.write('FlowProof: valid manifest '+manifestDigest(manifest)+'\n');
       return 0;
     }
-    if (command === 'check' && (args.length === 2 || (args.length === 3 && output === '--explain'))) {
-      const { result } = loadEnvelope(input);
-      process.stdout.write('FlowProof: '+result.summary.verified+'/'+result.summary.defined+' declared scenario(s) verified; gate '+(result.passed?'passed':'failed')+'.\n');
-      if (output === '--explain') process.stdout.write(formatExplanation(result));
-      return result.passed ? 0 : 1;
+    if (command === 'check') {
+      const options = parseCheckOptions(args.slice(2));
+      const envelope = loadEnvelope(input);
+      const { result } = envelope;
+      const expectations = checkExpectations(envelope, options);
+      const passed = result.passed && expectations.passed;
+      process.stdout.write('FlowProof: '+result.summary.verified+'/'+result.summary.defined+' declared scenario(s) verified; gate '+(passed?'passed':'failed')+'.\n');
+      if (expectations.details.length) {
+        process.stdout.write(expectations.details.join('\n')+'\n');
+        process.stdout.write('Identity matching does not prove freshness or origin.\n');
+      }
+      if (options.explain) {
+        if (!expectations.passed) process.stdout.write('Details below evaluate the embedded contract only; an identity expectation failed.\n');
+        process.stdout.write(formatExplanation(result));
+      }
+      return passed ? 0 : 1;
     }
     if (command === 'render' && output && args.length === 3) {
       rejectSourceOverwrite(input, output);

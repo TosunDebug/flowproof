@@ -1,6 +1,6 @@
 # Contributing
 
-FlowProof is preparing its initial release. Contributions should improve the reliability of explicit flow evidence, keep the public API small, and include reproducible behavior.
+Contributions to FlowProof should improve the reliability of explicit flow evidence, keep the public API small, and include reproducible behavior.
 
 ## Before changing code
 

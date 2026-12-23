@@ -10,7 +10,7 @@ For an ordinary functional defect, use a public issue with a minimal synthetic r
 
 ## Supported versions
 
-The initial release is being prepared. No production support lifetime or response SLA is promised. After the first release, the latest published minor line is the initial maintenance target; support for older releases will be stated explicitly.
+The latest published minor line is the maintenance target. Support for older minor lines is not promised unless explicitly documented. No production support lifetime or response SLA is promised.
 
 ## Data and execution boundaries
 
