@@ -1,0 +1,82 @@
+{
+  "name": "@tosundebug/flowproof",
+  "version": "0.1.0",
+  "description": "Explicit flow contracts and conservative assertion evidence for Playwright.",
+  "type": "module",
+  "license": "MIT",
+  "author": "TosunDebug",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TosunDebug/flowproof.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TosunDebug/flowproof/issues"
+  },
+  "homepage": "https://github.com/TosunDebug/flowproof#readme",
+  "keywords": [
+    "playwright",
+    "testing",
+    "contracts",
+    "evidence",
+    "regression"
+  ],
+  "engines": {
+    "node": ">=22.14.0 <27"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright.d.ts",
+      "import": "./dist/playwright.js",
+      "default": "./dist/playwright.js"
+    },
+    "./reporter": {
+      "types": "./dist/reporter.d.ts",
+      "import": "./dist/reporter.js",
+      "default": "./dist/reporter.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "flowproof-contracts": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "examples",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "test:package": "node scripts/package-smoke.mjs",
+    "test:browser": "node scripts/browser-regressions.mjs",
+    "test": "npm run build && npm run test:unit && npm run test:integration",
+    "demo": "playwright test -c examples/crud/playwright.config.ts",
+    "demo:broken": "node scripts/demo-broken.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.66.1 <1.67.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "7.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}

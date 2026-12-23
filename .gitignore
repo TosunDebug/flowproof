@@ -1,0 +1,11 @@
+node_modules/
+dist/
+flowproof-report/
+playwright-report/
+test-results/
+*.tgz
+.tmp/
+.cache/
+*.log
+.env*
+.npmrc

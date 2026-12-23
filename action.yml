@@ -1,0 +1,25 @@
+name: FlowProof Contract Evidence
+description: Recompute declared Playwright flow evidence and fail on unmet contracts.
+author: TosunDebug
+branding:
+  icon: check-square
+  color: green
+inputs:
+  report:
+    description: Fresh report JSON produced by a successful Playwright step in the same job.
+    required: true
+    default: flowproof-report/report.json
+runs:
+  using: composite
+  steps:
+    - name: Build the pinned FlowProof action
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build
+    - name: Verify flow contracts
+      shell: bash
+      env:
+        FLOWPROOF_INPUT_REPORT: ${{ inputs.report }}
+      run: node "$GITHUB_ACTION_PATH/scripts/action-check.mjs"

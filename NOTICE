@@ -1,0 +1,5 @@
+FlowProof by TosunDebug is an independent project.
+It is not affiliated with Automators Flowproof or Microsoft Playwright.
+Playwright is an external peer/development dependency, Apache-2.0 licensed.
+TypeScript and Node.js type definitions are build-time development dependencies.
+No private application source or data is included.

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowProof synthetic CRUD</title>
+<style>body{font:16px/1.5 system-ui;margin:60px auto;max-width:600px;padding:20px;color:#172326;background:#f4f7f6}main{background:white;border:1px solid #dae5e1;padding:30px}h1{font-size:30px}label{display:block;font-weight:600}input{padding:12px;margin:8px 0 18px;width:90%;border:1px solid #91aaa1;border-radius:4px}button{padding:10px 15px;background:#125e4c;color:white;border:0;border-radius:3px;cursor:pointer}button:disabled{opacity:.45;cursor:default}p{color:#526669}[role=status]{margin-top:20px;font-weight:650}</style></head>
+<body data-ready="false"><main><h1>A save is a promise.</h1><p>Synthetic, local test application. State lives on the demo server for this browser session; it is not a durable database.</p>
+<form><label for="name">Name</label><input id="name" name="name" required minlength="2" autocomplete="off"><button id="save" disabled>Save</button> <button id="cancel" type="button">Cancel</button> <button id="delete" type="button" disabled>Delete</button></form>
+<div role="status" aria-live="polite"></div><p>Saved name: <strong data-testid="saved-name">(none)</strong></p></main>
+<script type="module">
+const form=document.querySelector('form'), input=document.querySelector('#name'), save=document.querySelector('#save'), cancel=document.querySelector('#cancel'), del=document.querySelector('#delete'), status=document.querySelector('[role=status]'), name=document.querySelector('[data-testid=saved-name]');
+const mode=new URLSearchParams(location.search).get('mode') ?? 'persistent';
+let current=null, busy=false, ready=false;
+function update(){ save.disabled=!ready||busy||(mode!=='bad-validator' && input.value.trim().length<2);del.disabled=!ready||busy||current===null;cancel.disabled=busy; }
+function display(value){current=value;name.textContent=value??'(none)';input.value=value??'';update();}
+input.addEventListener('input',update);
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(busy||!ready||input.value.trim().length<2)return;
+ busy=true;update();
+ try {
+  const response=await fetch('/api/records',{method:current===null?'POST':'PUT',headers:{'content-type':'application/json','x-fixture-mode':mode},body:JSON.stringify({name:input.value})});
+  const data=await response.json();
+  if(!response.ok||!data.ok){status.textContent='Save failed';return;}
+  status.textContent='Saved';
+  if(mode!=='stale-ui')display(data.name);
+ }catch{status.textContent='Save failed';}finally{busy=false;update();}
+});
+cancel.addEventListener('click',()=>{input.value=current??'';status.textContent='Cancelled';update();});
+del.addEventListener('click',async()=>{
+ busy=true;update();
+ try{const response=await fetch('/api/records',{method:'DELETE'});const data=await response.json();if(response.ok&&data.ok){display(null);status.textContent='Deleted';}else status.textContent='Delete failed';}
+ finally{busy=false;update();}
+});
+try{const response=await fetch('/api/records');const data=await response.json();display(data.name);}finally{ready=true;document.body.dataset.ready='true';update();}
+</script></body></html>
