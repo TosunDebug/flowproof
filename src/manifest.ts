@@ -197,16 +197,22 @@ function sessionEvidence(input: unknown, path: string): SessionEvidence {
   };
 }
 
+/** Canonical project names shared by recorded runs and independent CLI expectations. */
+export function validateProjectNames(input: unknown): string[] {
+  const code: ValidationCode = 'invalid_evidence';
+  const projects = array(input, code, '$.projects').map((project, index) =>
+    text(project, code, `$.projects[${index}]`, 128, true));
+  if (projects.length === 0) reject(code, '$.projects', 'expected at least one configured project');
+  unique(projects, code, '$.projects');
+  return projects.sort(compare);
+}
+
 /** Validate evidence shape. Semantic failures are retained for evaluate(). */
 export function validateRunEvidence(input: unknown): RunEvidence {
   const code: ValidationCode = 'invalid_evidence';
   const root = record(input, ['projects', 'attempts', 'status', 'issues', 'failOnFlaky', 'commit'],
     ['projects', 'attempts', 'status', 'issues'], code, '$');
-  const projects = array(root.projects, code, '$.projects').map((project, index) =>
-    text(project, code, `$.projects[${index}]`, 128, true));
-  if (projects.length === 0) reject(code, '$.projects', 'expected at least one configured project');
-  unique(projects, code, '$.projects');
-  projects.sort(compare);
+  const projects = validateProjectNames(root.projects);
   const attempts = array(root.attempts, code, '$.attempts').map((rawAttempt, index): TestAttempt => {
     const path = `$.attempts[${index}]`;
     const keys = ['testId', 'project', 'retry', 'repeatEachIndex', 'status', 'expectedStatus', 'hasErrors', 'sessions'];

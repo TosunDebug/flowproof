@@ -4,7 +4,7 @@ Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
 
-**Version guide: 0.3.0.** These instructions target `@tosundebug/flowproof@0.3.0`. The optional `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
+**Version guide: 0.4.0.** These instructions target `@tosundebug/flowproof@0.4.0`. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 [Türkçe rehber](docs/README.tr.md) · [Scope and limitations](docs/NOT_SUPPORTED.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -18,10 +18,10 @@ An empty check callback fails. The meaning of an assertion remains your responsi
 
 ## Quick start: an isolated synthetic demo
 
-Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.3.0 once available in npm; older releases do not include the new identity checks.
+Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.4.0 once available in npm; earlier releases do not include the expected-project-set check.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -92,7 +92,7 @@ This validates a local packed artifact. A clean installation from the public reg
 For a registry installation of the version described by this guide, use:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
 ```
 
 Do not use the unscoped npm package as a substitute.
@@ -248,25 +248,35 @@ An offline check does not prove the report's freshness, its actual association w
 
 The CLI accepts JSON files; a TypeScript manifest module must first be represented as JSON for `validate`.
 
-The `check` command exits with `0` for verified evidence and all requested identity checks, `1` for unmet obligations or identity expectations, and `2` for malformed input or processing errors. Use `npx --no-install flowproof-contracts` in an installed consumer so a missing local binary cannot resolve an unrelated registry package.
+The `check` command exits with `0` for verified evidence and all requested expectations, `1` for unmet obligations or supplied expectations, and `2` for malformed input or processing errors. Use `npx --no-install flowproof-contracts` in an installed consumer so a missing local binary cannot resolve an unrelated registry package.
 
 Place `--explain` after the report filename. It keeps the same exit codes and uses the recomputed result, showing fixed issue-code explanations, scenario/project identifiers, missing or failed obligations and relevant unmapped test references. Detailed output is bounded and explicitly reports omitted items. Terminal controls in labels are escaped; raw error messages, titles and request data are not added. Explanation does not establish report freshness or make an inadequate oracle correct.
 
-### Check the expected contract and revision
+### Check the expected contract, revision and projects
 
 Supply the independently authored current JSON manifest with `--expect-manifest current-flows.json`. FlowProof validates both manifests and compares their canonical digests. Ordering of fields and obligations does not create a mismatch; changes to the contract do. A report that passes only its older embedded contract fails this gate.
 
-Supply an exact 40- or 64-hex revision with `--expect-commit` (case-insensitive). The reporter records a supported `GITHUB_SHA` when present. A missing, abbreviated or different recorded revision fails the gate. Never generate the expected manifest from the report being checked.
+Supply an exact 40- or 64-hex revision with `--expect-commit` (case-insensitive). The reporter records a supported `GITHUB_SHA` when present. A missing, abbreviated or different recorded revision fails the gate.
+
+Supply an independently authored JSON array with `--expect-projects projects.json` to require the intended Playwright project set. A successful Chromium-only run can otherwise pass its own contract even when you intended Chromium, Firefox and WebKit. Missing or unexpected projects fail the expectation; order is ignored, but names are case-sensitive and are not trimmed or normalized.
+
+For the one-project suite above, author `projects.json` as:
+
+```json
+["chromium"]
+```
+
+For the repository's three-browser demo, use `["chromium", "firefox", "webkit"]`. Names follow the same validation as report projects: strings of at most 128 UTF-16 code units without ASCII control characters. Spaces and Unicode are supported. `[""]` represents the unnamed default project; an empty array or duplicate names are invalid. Never derive the expected project list or manifest from the report being checked.
 
 Replace the illustrative full revision below with the expected revision from your CI job:
 
 ```sh
-npx --no-install flowproof-contracts check flowproof-report/report.json --expect-manifest current-flows.json --expect-commit 0123456789abcdef0123456789abcdef01234567 --explain
+npx --no-install flowproof-contracts check flowproof-report/report.json --expect-manifest current-flows.json --expect-commit 0123456789abcdef0123456789abcdef01234567 --expect-projects projects.json --explain
 ```
 
-Both options are independent, may appear in either order after the report path, and may be combined with `--explain`. Each may appear only once. Matching expectations never rescue failed evidence. A valid mismatch or missing recorded revision exits 1; an invalid expected manifest, invalid full revision or malformed option exits 2. Only match statuses are printed, not the supplied identifiers or manifest contents.
+All three options are independent, may appear in any order after the report path, and may be combined with `--explain`. Each may appear only once. Every supplied expectation and the recomputed evidence must pass. A valid mismatch or missing recorded revision exits 1; an invalid expected manifest/project list, invalid full revision or malformed option exits 2. Only match statuses are printed, not the supplied identifiers, project names or manifest contents. Calls without expectations keep their previous behavior.
 
-These checks are consistency controls, not signatures, origin or freshness verification. A stale report from the same revision with the same contract can still match; use fresh output from the same current job.
+These checks compare declared values; they do not authenticate origin, prove freshness or verify that a project name represents a particular browser/runtime. A stale report from the same revision with the same contract and project set can still match. Use fresh output from the same current job. Every applicable scenario remains required in every recorded project; this option does not add per-project scenario applicability.
 
 `render` refuses an output that is the input report itself or an alias of it: it exits with `2` and keeps the JSON source. Rendering to a different existing HTML file remains supported.
 
@@ -274,13 +284,14 @@ Flaky retries fail by default. Reporter option `failOnFlaky: false` permits eval
 
 Sharding and blob-report merging are unsupported. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
 
-The GitHub Action in 0.3.0 adds optional `expected-manifest` (workspace-relative JSON path) and `expected-commit` (full revision) inputs. Both default to empty, preserving the original behavior. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.3.0`. Marketplace listing is separate and is not claimed.
+The GitHub Action in 0.4.0 adds optional `expected-projects` (workspace-relative JSON array path), alongside `expected-manifest` and `expected-commit` from 0.3.0. All default to empty, preserving the original behavior. Author the expected files independently of the report. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.4.0`. Marketplace listing is separate and is not claimed.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.3.0
+- uses: TosunDebug/flowproof@v0.4.0
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json
+    expected-projects: projects.json
     expected-commit: ${{ github.sha }}
 ```
 

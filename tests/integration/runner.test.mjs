@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -57,7 +57,7 @@ async function executeCase(name, source = HAPPY, options = {}) {
   const childResult = await new Promise(resolveResult => {
     const child = spawn(process.execPath, args, {
       cwd: workspace,
-      env: { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0' },
+      env: { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0', ...options.env },
       windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -394,3 +394,45 @@ for (const [index, entry] of cases.entries()) {
     entry.verify(result);
   });
 }
+
+test('selected project subset needs an independently expected full project set', async () => {
+  const requiredProjects = ['chromium', 'firefox', 'webkit'];
+  const partial = await executeCase('selected-project-expectation', HAPPY, {
+    config: { projects: requiredProjects.map(name => ({ name })) },
+    args: ['--project=chromium'],
+  });
+  assertPassed(partial);
+  assert.deepEqual(partial.envelope.run.projects, ['chromium']);
+  const expected = join(partial.directory, 'authored-projects.json');
+  await writeFile(expected, JSON.stringify(requiredProjects), 'utf8');
+  const checked = spawnSync(process.execPath, [join(workspace, 'dist/cli.js'), 'check',
+    join(partial.directory, 'report/report.json'), '--expect-projects', expected],
+    { encoding: 'utf8', timeout: 15000 });
+  assert.equal(checked.error, undefined);
+  assert.equal(checked.status, 1, checked.stdout + checked.stderr);
+  assert.match(checked.stdout, /Expected projects: mismatch\./);
+});
+
+test('full project matrix satisfies independent manifest, commit and project expectations', async () => {
+  const requiredProjects = ['chromium', 'firefox', 'webkit'];
+  const revision = 'a'.repeat(40);
+  const complete = await executeCase('complete-project-expectations', HAPPY, {
+    config: { projects: requiredProjects.map(name => ({ name })) },
+    env: { GITHUB_SHA: revision },
+  });
+  assertPassed(complete);
+  assert.deepEqual(complete.envelope.run.projects, requiredProjects);
+  const expectedProjects = join(complete.directory, 'authored-projects.json');
+  const expectedManifest = join(complete.directory, 'authored-manifest.json');
+  await writeFile(expectedProjects, JSON.stringify(requiredProjects), 'utf8');
+  await writeFile(expectedManifest, JSON.stringify(MANIFEST), 'utf8');
+  const checked = spawnSync(process.execPath, [join(workspace, 'dist/cli.js'), 'check',
+    join(complete.directory, 'report/report.json'), '--expect-projects', expectedProjects,
+    '--expect-manifest', expectedManifest, '--expect-commit', revision],
+    { encoding: 'utf8', timeout: 15000 });
+  assert.equal(checked.error, undefined);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.match(checked.stdout, /Expected projects: matched\./);
+  assert.match(checked.stdout, /Expected manifest: matched\./);
+  assert.match(checked.stdout, /Expected commit: matched\./);
+});

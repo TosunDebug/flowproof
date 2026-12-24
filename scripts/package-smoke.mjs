@@ -214,6 +214,16 @@ async function runManualExample() {
       /1 passed/);
     recordReport('manual-readme', join(directory, 'flowproof-report/report.json'), true);
     cli('manual-check', ['check', 'flowproof-report/report.json'], directory);
+    const expectedProjectsPath = join(scratch, 'manual-expected-projects.json');
+    writeFileSync(expectedProjectsPath, JSON.stringify(['chromium']));
+    const matchedProjects = cli('manual-check-expected-projects',
+      ['check', 'flowproof-report/report.json', '--expect-projects', expectedProjectsPath], directory);
+    assert.match(matchedProjects.stdout, /Expected projects: matched/);
+    const missingProjectsPath = join(scratch, 'manual-missing-projects.json');
+    writeFileSync(missingProjectsPath, JSON.stringify(['chromium', 'webkit']));
+    const missingProjects = cli('manual-reject-missing-project',
+      ['check', 'flowproof-report/report.json', '--expect-projects', missingProjectsPath], directory, 1);
+    assert.match(missingProjects.stdout, /Expected projects: mismatch/);
     cli('manual-render', ['render', 'flowproof-report/report.json', 'rendered.html'], directory);
     assert.match(readFileSync(join(directory, 'rendered.html'), 'utf8'), /Contract gate passed/);
     readmeExamplesExecuted = true;
@@ -310,12 +320,21 @@ async function runGeneratedExample(parentType, name, demoName, includeLostSave) 
   const expectedManifest = JSON.parse(exported.stdout);
   const expectedPath = join(scratch, label + '-expected-manifest.json');
   writeFileSync(expectedPath, JSON.stringify(expectedManifest));
+  const expectedProjectsPath = join(scratch, label + '-expected-projects.json');
+  writeFileSync(expectedProjectsPath, JSON.stringify(['chromium']));
   const boundArgs = ['check', join(targetName, 'flowproof-report/report.json'),
-    '--expect-manifest', expectedPath];
+    '--expect-manifest', expectedPath, '--expect-projects', expectedProjectsPath];
   if (/^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(process.env.GITHUB_SHA ?? ''))
     boundArgs.push('--expect-commit', process.env.GITHUB_SHA);
   const bound = cli(label + '-check-expected-contract', boundArgs, directory);
   assert.match(bound.stdout, /Expected manifest: matched/);
+  assert.match(bound.stdout, /Expected projects: matched/);
+  const missingProjectsPath = join(scratch, label + '-missing-projects.json');
+  writeFileSync(missingProjectsPath, JSON.stringify(['chromium', 'webkit']));
+  const missingProjects = cli(label + '-reject-missing-project',
+    ['check', join(targetName, 'flowproof-report/report.json'),
+      '--expect-projects', missingProjectsPath, '--expect-manifest', expectedPath], directory, 1);
+  assert.match(missingProjects.stdout, /Expected projects: mismatch/);
   if (boundArgs.includes('--expect-commit')) assert.match(bound.stdout, /Expected commit: matched/);
   expectedManifest.flows[0].scenarios[0].requiredAssertions.push('syntheticNewRequirement');
   const changedPath = join(scratch, label + '-changed-manifest.json');

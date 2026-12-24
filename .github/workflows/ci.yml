@@ -38,13 +38,14 @@ jobs:
       - if: matrix.node == 24
         run: npm run test:package
       - if: matrix.node == 24
-        name: Export current demo manifest independently of report
-        run: node --input-type=module -e "import {manifest} from './examples/crud/manifest.ts'; import {writeFileSync} from 'node:fs'; writeFileSync('flowproof-report/expected-manifest.json', JSON.stringify(manifest));"
+        name: Export authored manifest and project expectations independently of report
+        run: node --input-type=module -e "import {manifest} from './examples/crud/manifest.ts'; import {writeFileSync} from 'node:fs'; writeFileSync('flowproof-report/expected-manifest.json', JSON.stringify(manifest)); writeFileSync('flowproof-report/expected-projects.json', JSON.stringify(['chromium','firefox','webkit']));"
       - if: matrix.node == 24
         uses: ./
         with:
           report: flowproof-report/report.json
           expected-manifest: flowproof-report/expected-manifest.json
+          expected-projects: flowproof-report/expected-projects.json
           expected-commit: ${{ github.sha }}
       - if: always() && matrix.node == 24
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -4,7 +4,7 @@ Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
 
-**Sürüm rehberi: 0.3.0.** Bu talimatlar `@tosundebug/flowproof@0.3.0` içindir. İsteğe bağlı `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
+**Sürüm rehberi: 0.4.0.** Bu talimatlar `@tosundebug/flowproof@0.4.0` içindir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -18,10 +18,10 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.3.0 sürümünü hedefler; eski sürümlerde yeni kimlik kontrolleri yoktur.
+Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.4.0 sürümünü hedefler; önceki sürümlerde beklenen proje kümesi kontrolü yoktur.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -92,7 +92,7 @@ Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz 
 Bu rehberde anlatılan sürümü registry üzerinden kurmak için:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.3.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
 ```
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
@@ -248,25 +248,35 @@ Offline kontrol, raporun güncelliğini, gerçekten mevcut commit veya çalışt
 
 CLI JSON dosyası kabul eder. TypeScript manifest modülünü `validate` ile kontrol etmek için önce JSON karşılığı gerekir.
 
-`check` çıkış kodları: `0` doğrulanmış kanıt ve istenen tüm kimlik kontrolleri, `1` karşılanmamış zorunluluk veya kimlik beklentisi, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
+`check` çıkış kodları: `0` doğrulanmış kanıt ve istenen tüm beklentiler, `1` karşılanmamış zorunluluk veya verilen beklenti, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
 
 `--explain` seçeneğini rapor dosya adından sonra yazın. Çıkış kodları değişmez; yeniden hesaplanan sonuçtan sabit issue-code açıklamalarını, senaryo/proje kimliklerini, eksik veya başarısız zorunlulukları ve ilgili eşleşmemiş test referanslarını gösterir. Ayrıntılı çıktı sınırlıdır ve gösterilmeyen öğe sayısını açıkça bildirir. Etiketlerdeki terminal kontrol karakterleri kaçışlanır; ham hata mesajları, test başlıkları ve istek verisi eklenmez. Açıklama raporun güncelliğini kanıtlamaz ve yetersiz bir oracle'ı doğru hale getirmez.
 
-### Beklenen sözleşmeyi ve revizyonu kontrol edin
+### Beklenen sözleşmeyi, revizyonu ve projeleri kontrol edin
 
 Bağımsız yazılmış güncel JSON manifestini `--expect-manifest current-flows.json` ile verin. FlowProof iki manifesti doğrular ve kanonik özetlerini karşılaştırır. Alan ve zorunluluk sıralamasındaki farklar uyuşmazlık oluşturmaz; sözleşme değişiklikleri oluşturur. Yalnız eski gömülü sözleşmesini geçen rapor bu kapıda başarısız olur.
 
-`--expect-commit` ile tam 40 veya 64 hex karakterli revizyonu verin (büyük/küçük harf duyarsız). Reporter mevcut olduğunda desteklenen `GITHUB_SHA` değerini kaydeder. Eksik, kısaltılmış veya farklı kaydedilmiş revizyon kapıyı başarısız kılar. Beklenen manifesti kontrol edilen rapordan üretmeyin.
+`--expect-commit` ile tam 40 veya 64 hex karakterli revizyonu verin (büyük/küçük harf duyarsız). Reporter mevcut olduğunda desteklenen `GITHUB_SHA` değerini kaydeder. Eksik, kısaltılmış veya farklı kaydedilmiş revizyon kapıyı başarısız kılar.
+
+Amaçlanan Playwright proje kümesini zorunlu kılmak için bağımsız yazılmış JSON dizisini `--expect-projects projects.json` ile verin. Chromium, Firefox ve WebKit amaçlanmış olsa bile yalnız Chromium çalıştırılan başarılı bir koşu kendi sözleşmesini geçebilir. Eksik veya fazladan proje beklentiyi başarısız kılar; sıralama önemsizdir ancak adlar büyük/küçük harfe duyarlıdır, boşlukları kırpılmaz ve normalize edilmez.
+
+Yukarıdaki tek projeli suite için `projects.json` dosyasını şöyle yazın:
+
+```json
+["chromium"]
+```
+
+Deponun üç tarayıcılı demosu için `["chromium", "firefox", "webkit"]` kullanın. Adlar rapordaki projelerle aynı kurallara uyar: en fazla 128 UTF-16 kod biriminden oluşan, ASCII kontrol karakteri içermeyen metinler. Boşluklar ve Unicode desteklenir. `[""]` adsız varsayılan projeyi temsil eder; boş dizi veya yinelenen adlar geçersizdir. Beklenen proje listesini veya manifesti kontrol edilen rapordan üretmeyin.
 
 Aşağıdaki örnek tam revizyonu CI job'unuzdaki beklenen revizyonla değiştirin:
 
 ```sh
-npx --no-install flowproof-contracts check flowproof-report/report.json --expect-manifest current-flows.json --expect-commit 0123456789abcdef0123456789abcdef01234567 --explain
+npx --no-install flowproof-contracts check flowproof-report/report.json --expect-manifest current-flows.json --expect-commit 0123456789abcdef0123456789abcdef01234567 --expect-projects projects.json --explain
 ```
 
-İki seçenek bağımsızdır, rapor yolundan sonra istenen sırada verilebilir ve `--explain` ile birleştirilebilir. Her seçenek yalnız bir kez kullanılabilir. Beklentilerin eşleşmesi başarısız kanıtı geçirmez. Geçerli uyuşmazlık veya eksik kaydedilmiş revizyon 1; geçersiz beklenen manifest, tam revizyon veya seçenek biçimi 2 ile çıkar. Yalnız eşleşme durumları yazdırılır; verilen kimlikler ve manifest içeriği yazdırılmaz.
+Üç seçenek bağımsızdır, rapor yolundan sonra istenen sırada verilebilir ve `--explain` ile birleştirilebilir. Her seçenek yalnız bir kez kullanılabilir. Verilen her beklenti ve yeniden hesaplanan kanıt geçmelidir. Geçerli uyuşmazlık veya eksik kaydedilmiş revizyon 1; geçersiz beklenen manifest/proje listesi, tam revizyon veya seçenek biçimi 2 ile çıkar. Yalnız eşleşme durumları yazdırılır; verilen kimlikler, proje adları ve manifest içeriği yazdırılmaz. Beklenti içermeyen çağrılar önceki davranışını korur.
 
-Bunlar tutarlılık kontrolleridir; imza, kaynak veya güncellik doğrulaması değildir. Aynı revizyon ve sözleşmeye ait eski rapor yine eşleşebilir; aynı güncel job'dan taze çıktı kullanın.
+Bu kontroller beyan edilen değerleri karşılaştırır; kökeni doğrulamaz, güncelliği kanıtlamaz ve bir proje adının belirli bir tarayıcı/runtime'ı temsil ettiğini doğrulamaz. Aynı revizyon, sözleşme ve proje kümesine ait eski rapor yine eşleşebilir. Aynı güncel job'dan taze çıktı kullanın. Uygulanabilir her senaryo, raporda kayıtlı her projede zorunlu kalır; bu seçenek proje bazında senaryo uygulanabilirliği eklemez.
 
 `render`, çıkışın giriş raporuyla aynı dosya veya onun bir alias'ı olmasını reddeder: `2` ile çıkar ve JSON kaynağını korur. Farklı bir mevcut HTML dosyasına yeniden render yapılması desteklenmeye devam eder.
 
@@ -274,13 +284,14 @@ Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false
 
 Sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
-0.3.0 GitHub Action, isteğe bağlı `expected-manifest` (workspace'e göre JSON yolu) ve `expected-commit` (tam revizyon) girdilerini ekler. Varsayılan olarak ikisi de boştur; önceki davranış korunur. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.3.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
+0.4.0 GitHub Action, 0.3.0'daki `expected-manifest` ve `expected-commit` girdilerinin yanına isteğe bağlı `expected-projects` (workspace'e göre JSON dizi yolu) girdisini ekler. Varsayılan olarak hepsi boştur; önceki davranış korunur. Beklenen dosyaları rapordan bağımsız yazın. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.4.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.3.0
+- uses: TosunDebug/flowproof@v0.4.0
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json
+    expected-projects: projects.json
     expected-commit: ${{ github.sha }}
 ```
 

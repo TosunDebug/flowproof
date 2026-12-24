@@ -4,6 +4,22 @@ Version entries describe behavior changes. Actual runtime/browser, package, regi
 
 Sürüm kayıtları davranış değişikliklerini anlatır. Gerçek runtime/tarayıcı, paket, registry ve CI sonuçları bağlantılı yayın kanıtında tutulur; çalıştırılmayanlar NOT_RUN kalır. English ve Türkçe bölümleri aynı maddi kapsamı anlatır.
 
+## 0.4.0
+
+### English
+
+- Added optional `--expect-projects <projects.json>` to require an independently authored exact Playwright project set. Missing or unexpected projects fail even when a selected subset passes its embedded contract; ordering is ignored and names remain case-sensitive.
+- Shared the existing report-project name rules, preserving unnamed default, Unicode and spaced names. Invalid or duplicate lists are input errors. The new expectation combines with manifest/revision expectations and never overrides failed evidence.
+- Added the matching composite Action input, an independently authored project list in CI, real selected/full-project regression controls and installed-package checks.
+- Preserved schema version 1, default CLI behavior, 0/1/2 meanings, dependency ranges and same-attempt evaluation. Project matching compares declared names; it does not prove browser identity, origin or freshness, or add per-project scenario applicability.
+
+### Türkçe
+
+- Bağımsız yazılmış tam Playwright proje kümesini zorunlu kılan, isteğe bağlı `--expect-projects <projects.json>` eklendi. Seçilmiş bir alt küme kendi gömülü sözleşmesini geçse bile eksik veya fazladan proje başarısız olur; sıralama önemsiz, adlar büyük/küçük harfe duyarlıdır.
+- Mevcut rapor-proje adı kuralları ortaklaştırıldı; adsız varsayılan proje, Unicode ve boşluklu adlar korundu. Geçersiz veya yinelenen listeler girdi hatasıdır. Yeni beklenti manifest/revizyon beklentileriyle birleşir ve başarısız kanıtı geçirmez.
+- Karşılık gelen composite Action girdisi, CI'da bağımsız yazılmış proje listesi, gerçek seçili/tam proje regresyon kontrolleri ve kurulu paket kontrolleri eklendi.
+- Şema sürüm 1, varsayılan CLI davranışı, 0/1/2 anlamları, bağımlılık aralıkları ve aynı denemeye bağlı değerlendirme korundu. Proje eşleştirme beyan edilen adları karşılaştırır; tarayıcı kimliği, köken veya güncellik kanıtlamaz ve proje bazında senaryo uygulanabilirliği eklemez.
+
 ## 0.3.0
 
 ### English

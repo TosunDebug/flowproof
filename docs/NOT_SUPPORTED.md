@@ -17,7 +17,7 @@ The manifest describes contract coverage. It does not measure all application be
 | Automatic test generation or business-rule discovery | No agent, model, crawler, or autonomous oracle is included. |
 | Exhaustive button/form discovery | No exhaustive interaction coverage claim; hidden and dynamic controls require authored tests. |
 | Playwright sharding and blob-report merge | Unsupported; a sharded run must fail the evidence gate. Use one complete dedicated suite. |
-| Partial project coverage | Every applicable scenario is required in every configured Playwright project. Per-project scenario applicability is not implemented. |
+| Partial project coverage | Every applicable scenario is required in every recorded Playwright project. Optional `--expect-projects` requires an independently authored exact project set; it does not add per-project scenario applicability. |
 | Combining obligations across tests, retries, repeats, or projects | Unsupported. A complete passing attempt must satisfy its own full contract. |
 | Retrying assertion containers | Nested transient failures from expect.toPass, expect.poll, or custom retry helpers are not interpreted as eventually successful evidence. The reporter conservatively rejects failed nested expectations. |
 | Node assert or custom assertions alone inside a check | Unsupported as verification evidence. Use a real Playwright expect assertion. |
@@ -43,7 +43,7 @@ Initialization is offline file creation. It does not install packages, download 
 
 `check <report.json> --explain` presents bounded details from the validated, recomputed result. It retains the existing 0/1/2 exit semantics and reports omitted details explicitly. Fixed issue codes and declared identifiers are diagnostic evidence, not an automatic fix or a stronger freshness/origin guarantee. Arbitrary error text, titles and request data are not added to the terminal output.
 
-The optional `--expect-manifest` and `--expect-commit` options compare an independently supplied validated JSON contract and a full 40/64-hex declared revision. Neither authenticates the evidence, proves its age or overrides failed evidence. A missing or mismatched declared identity fails the gate; invalid expectations are input errors. The composite Action exposes the same opt-in inputs.
+The optional `--expect-manifest`, `--expect-commit` and `--expect-projects` options compare an independently supplied validated JSON contract, a full 40/64-hex declared revision and an exact project-name set. Project ordering is ignored; names remain case-sensitive, with spaces, Unicode and the unnamed default preserved. An empty or duplicate list is invalid. These options do not authenticate evidence, prove its age or browser identity, or override failed evidence. Missing/unexpected projects or a missing/mismatched revision fail the gate; invalid expectations are input errors. Expected files must not be derived from the report being checked. The composite Action exposes the same opt-in inputs.
 
 `render` rejects the same source/output file and aliases, preserving the JSON input with exit 2. A different existing HTML destination may still be replaced.
 

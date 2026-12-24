@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, realpathSync, statSync } from 'node:fs';
-import { validateManifest, manifestDigest } from './manifest.js';
+import { validateManifest, manifestDigest, validateProjectNames } from './manifest.js';
 import { evaluate, validateRunEvidence } from './reducer.js';
 import { renderHtml } from './html.js';
 import { writeAtomic } from './serialization.js';
@@ -45,6 +45,7 @@ interface CheckOptions {
   explain: boolean;
   expectedManifest?: string;
   expectedCommit?: string;
+  expectedProjects?: string;
 }
 function parseCheckOptions(flags: string[]): CheckOptions {
   const options: CheckOptions = { explain: false };
@@ -55,11 +56,13 @@ function parseCheckOptions(flags: string[]): CheckOptions {
     seen.add(flag);
     if (flag === '--explain') {
       options.explain = true;
-    } else if (flag === '--expect-manifest' || flag === '--expect-commit') {
+    } else if (flag === '--expect-manifest' || flag === '--expect-commit' || flag === '--expect-projects') {
       const value = flags[++i];
       if (!value || value.startsWith('-')) throw new Error('Missing check option value');
       if (flag === '--expect-manifest') {
         options.expectedManifest = value;
+      } else if (flag === '--expect-projects') {
+        options.expectedProjects = value;
       } else {
         if (!/^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(value))
           throw new Error('Expected a full revision identifier');
@@ -87,13 +90,21 @@ function checkExpectations(envelope: ReportEnvelope, options: CheckOptions): { p
     details.push('Expected commit: ' + (matches ? 'matched' : actual === undefined ? 'missing' : 'mismatch') + '.');
     passed = passed && matches;
   }
+  if (options.expectedProjects !== undefined) {
+    const expected = validateProjectNames(readJson(options.expectedProjects));
+    const actual = envelope.run.projects;
+    const matches = expected.length === actual.length &&
+      expected.every((project, index) => project === actual[index]);
+    details.push('Expected projects: ' + (matches ? 'matched' : 'mismatch') + '.');
+    passed = passed && matches;
+  }
   return { passed, details };
 }
 
 export function main(args: string[]): number {
   const [command,input,output] = args;
   if (command === '--help' || command === '-h' || args.length === 0) {
-    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--explain] [--expect-manifest <manifest.json>] [--expect-commit <full-revision>]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract or identity expectation, 2 invalid input. Offline check does not prove freshness.\n');
+    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--explain] [--expect-manifest <manifest.json>] [--expect-commit <full-revision>] [--expect-projects <projects.json>]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract or identity expectation, 2 invalid input. Offline check does not prove freshness.\n');
     return 0;
   }
   try {
