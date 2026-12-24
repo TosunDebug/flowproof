@@ -4,6 +4,22 @@ Version entries describe behavior changes. Actual runtime/browser, package, regi
 
 Sürüm kayıtları davranış değişikliklerini anlatır. Gerçek runtime/tarayıcı, paket, registry ve CI sonuçları bağlantılı yayın kanıtında tutulur; çalıştırılmayanlar NOT_RUN kalır. English ve Türkçe bölümleri aynı maddi kapsamı anlatır.
 
+## 0.5.0
+
+### English
+
+- Added opt-in `check --json` for CI consumers: a deterministic single JSON object with recomputed evidence counts/issue codes, separate manifest/revision/project expectation statuses and the unchanged 0/1/2 exit semantics.
+- Invalid or unreadable input and malformed check options return a fixed `invalid_input` JSON object when JSON mode is requested, with no partial result or raw path/error echo. Valid failed evidence remains distinct from an input error.
+- `--explain` composes with JSON as bounded, escaped diagnostic text. Default JSON omits supplied identities and declared names; default human output, report schema, evaluator, Action logging and dependency ranges remain unchanged.
+- Added synthetic CLI acceptance cases, actual runner pass/failure controls and installed-package JSON checks. JSON summaries do not prove freshness, origin, browser identity or business-rule correctness.
+
+### Türkçe
+
+- CI tüketicileri için isteğe bağlı `check --json` eklendi: yeniden hesaplanan kanıt sayıları/issue kodları, ayrı manifest/revizyon/proje beklenti durumları ve değişmeyen 0/1/2 çıkış anlamlarıyla deterministik tek JSON nesnesi.
+- JSON modu istendiğinde geçersiz veya okunamayan giriş ve bozuk check seçenekleri sabit `invalid_input` JSON nesnesi döndürür; kısmi sonuç veya ham yol/hata yazdırılmaz. Geçerli fakat başarısız kanıt, girdi hatasından ayrı kalır.
+- `--explain`, JSON içinde sınırlı ve kaçışlanmış tanı metni olarak kullanılabilir. Varsayılan JSON verilen kimlikleri ve beyan edilen adları içermez; varsayılan insan çıktısı, rapor şeması, değerlendirici, Action log biçimi ve bağımlılık aralıkları korunur.
+- Sentetik CLI kabul vakaları, gerçek runner başarı/hata kontrolleri ve kurulu paket JSON kontrolleri eklendi. JSON özetleri güncellik, köken, tarayıcı kimliği veya iş kuralı doğruluğu kanıtlamaz.
+
 ## 0.4.0
 
 ### English

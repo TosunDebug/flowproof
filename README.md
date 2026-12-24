@@ -4,7 +4,7 @@ Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
 
-**Version guide: 0.4.0.** These instructions target `@tosundebug/flowproof@0.4.0`. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
+**Version guide: 0.5.0.** These instructions target `@tosundebug/flowproof@0.5.0`. The optional `check --json` output requires 0.5.0. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 [Türkçe rehber](docs/README.tr.md) · [Scope and limitations](docs/NOT_SUPPORTED.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -18,10 +18,10 @@ An empty check callback fails. The meaning of an assertion remains your responsi
 
 ## Quick start: an isolated synthetic demo
 
-Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.4.0 once available in npm; earlier releases do not include the expected-project-set check.
+Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.5.0 once available in npm; earlier releases do not include the optional structured JSON check output.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -92,7 +92,7 @@ This validates a local packed artifact. A clean installation from the public reg
 For a registry installation of the version described by this guide, use:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 ```
 
 Do not use the unscoped npm package as a substitute.
@@ -244,6 +244,7 @@ An offline check does not prove the report's freshness, its actual association w
 | `flowproof-contracts validate flows.json` | Validate a JSON manifest. |
 | `flowproof-contracts check flowproof-report/report.json` | Recompute the evidence gate. |
 | `flowproof-contracts check flowproof-report/report.json --explain` | Explain validated issues and unmet obligations in the terminal. |
+| `flowproof-contracts check flowproof-report/report.json --json` | Emit a machine-readable recomputed gate summary with unchanged exit codes. |
 | `flowproof-contracts render flowproof-report/report.json flowproof.html` | Render a local HTML report. |
 
 The CLI accepts JSON files; a TypeScript manifest module must first be represented as JSON for `validate`.
@@ -251,6 +252,61 @@ The CLI accepts JSON files; a TypeScript manifest module must first be represent
 The `check` command exits with `0` for verified evidence and all requested expectations, `1` for unmet obligations or supplied expectations, and `2` for malformed input or processing errors. Use `npx --no-install flowproof-contracts` in an installed consumer so a missing local binary cannot resolve an unrelated registry package.
 
 Place `--explain` after the report filename. It keeps the same exit codes and uses the recomputed result, showing fixed issue-code explanations, scenario/project identifiers, missing or failed obligations and relevant unmapped test references. Detailed output is bounded and explicitly reports omitted items. Terminal controls in labels are escaped; raw error messages, titles and request data are not added. Explanation does not establish report freshness or make an inadequate oracle correct.
+
+### Machine-readable checks for CI
+
+Use `--json` (0.5.0+) when a script needs the recomputed gate result without parsing terminal prose:
+
+```sh
+npx --no-install flowproof-contracts check flowproof-report/report.json --json
+```
+
+The command writes one JSON object followed by a newline to stdout. Exit codes remain `0`, `1`, and `2`; parsing JSON does not replace checking the process status. The normal human output remains the default. The JSON is a check summary, not another report envelope that can be passed back to `check`.
+
+For a single verified scenario with no requested identity checks, the output has this shape:
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "flowproof-check",
+  "status": "passed",
+  "exitCode": 0,
+  "evidence": {
+    "passed": true,
+    "summary": {
+      "total": 1, "defined": 1, "executed": 1, "verified": 1,
+      "failed": 0, "notRun": 0, "notApplicable": 0, "unspecified": 0
+    },
+    "issues": []
+  },
+  "expectations": {
+    "manifest": "not_requested",
+    "commit": "not_requested",
+    "projects": "not_requested"
+  },
+  "explanation": null,
+  "error": null,
+  "limitations": {
+    "freshnessVerified": false,
+    "originVerified": false,
+    "browserIdentityVerified": false
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `status` / `exitCode` | `passed` / `0`, `failed` / `1`, or `invalid_input` / `2`. |
+| `evidence` | Recomputed `passed`, scenario counts and fixed issue codes. It can pass while a separately requested expectation fails. |
+| `expectations` | Each of `manifest`, `commit` and `projects` is `not_requested`, `matched` or `mismatch`; `commit` can also be `missing`. Every requested expectation must pass. |
+| `explanation` | `null` by default. With `--explain`, the existing bounded explanation is one JSON string; it is human diagnostic text, not a structured API. |
+| `error` | `null` for valid evidence, including a failed gate. Invalid input has the fixed code `invalid_input` and a generic message. |
+
+Combine `--json` with any expectation or `--explain`, in any order after the report path. Malformed options, invalid expectation files, unreadable reports and invalid evidence produce a single input-error JSON object when the `check` invocation contains `--json`. In that case `evidence`, `expectations` and `explanation` are `null`; no partial passing result is emitted. The usual validation paths write no extra human text or diagnostics to stderr in JSON mode.
+
+Default JSON excludes manifest contents, report/expectation paths, revision values, project names, raw failure messages and test titles. Opt-in `--explain` includes the same escaped declared identifiers as the terminal explanation; identifiers must still be free of sensitive data. Results are deterministic for the same validated input and options and contain no timestamps. Offline checks still cannot prove freshness, origin, actual browser identity or application correctness.
+
+The CLI creates no output file for `--json`. If your CI captures stdout, keep it separate from the input report and preserve the command's exit code. The composite Action retains its existing human logging; this option belongs to the CLI.
 
 ### Check the expected contract, revision and projects
 
@@ -284,10 +340,10 @@ Flaky retries fail by default. Reporter option `failOnFlaky: false` permits eval
 
 Sharding and blob-report merging are unsupported. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
 
-The GitHub Action in 0.4.0 adds optional `expected-projects` (workspace-relative JSON array path), alongside `expected-manifest` and `expected-commit` from 0.3.0. All default to empty, preserving the original behavior. Author the expected files independently of the report. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.4.0`. Marketplace listing is separate and is not claimed.
+The GitHub Action in 0.4.0 adds optional `expected-projects` (workspace-relative JSON array path), alongside `expected-manifest` and `expected-commit` from 0.3.0. All default to empty, preserving the original behavior. Author the expected files independently of the report. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.5.0`. Marketplace listing is separate and is not claimed.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.4.0
+- uses: TosunDebug/flowproof@v0.5.0
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json

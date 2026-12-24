@@ -4,7 +4,7 @@ Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
 
-**Sürüm rehberi: 0.4.0.** Bu talimatlar `@tosundebug/flowproof@0.4.0` içindir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
+**Sürüm rehberi: 0.5.0.** Bu talimatlar `@tosundebug/flowproof@0.5.0` içindir. İsteğe bağlı `check --json` çıktısı 0.5.0 gerektirir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -18,10 +18,10 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.4.0 sürümünü hedefler; önceki sürümlerde beklenen proje kümesi kontrolü yoktur.
+Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.5.0 sürümünü hedefler; önceki sürümlerde isteğe bağlı yapılandırılmış JSON kontrol çıktısı yoktur.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -92,7 +92,7 @@ Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz 
 Bu rehberde anlatılan sürümü registry üzerinden kurmak için:
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.4.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 ```
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
@@ -244,6 +244,7 @@ Offline kontrol, raporun güncelliğini, gerçekten mevcut commit veya çalışt
 | `flowproof-contracts validate flows.json` | JSON manifestini doğrular. |
 | `flowproof-contracts check flowproof-report/report.json` | Kanıt kapısını yeniden hesaplar. |
 | `flowproof-contracts check flowproof-report/report.json --explain` | Doğrulanmış sorunları ve karşılanmamış zorunlulukları terminalde açıklar. |
+| `flowproof-contracts check flowproof-report/report.json --json` | Çıkış kodlarını koruyarak yeniden hesaplanan kapı özetini makinece okunabilir biçimde verir. |
 | `flowproof-contracts render flowproof-report/report.json flowproof.html` | Yerel HTML raporu üretir. |
 
 CLI JSON dosyası kabul eder. TypeScript manifest modülünü `validate` ile kontrol etmek için önce JSON karşılığı gerekir.
@@ -251,6 +252,61 @@ CLI JSON dosyası kabul eder. TypeScript manifest modülünü `validate` ile kon
 `check` çıkış kodları: `0` doğrulanmış kanıt ve istenen tüm beklentiler, `1` karşılanmamış zorunluluk veya verilen beklenti, `2` bozuk giriş veya işleme hatası. Kurulmuş tüketici projede `npx --no-install flowproof-contracts` kullanmak, yerel binary yoksa başka registry paketine gidilmesini önler.
 
 `--explain` seçeneğini rapor dosya adından sonra yazın. Çıkış kodları değişmez; yeniden hesaplanan sonuçtan sabit issue-code açıklamalarını, senaryo/proje kimliklerini, eksik veya başarısız zorunlulukları ve ilgili eşleşmemiş test referanslarını gösterir. Ayrıntılı çıktı sınırlıdır ve gösterilmeyen öğe sayısını açıkça bildirir. Etiketlerdeki terminal kontrol karakterleri kaçışlanır; ham hata mesajları, test başlıkları ve istek verisi eklenmez. Açıklama raporun güncelliğini kanıtlamaz ve yetersiz bir oracle'ı doğru hale getirmez.
+
+### CI için makinece okunabilir kontrol
+
+Bir script terminal metnini ayrıştırmadan yeniden hesaplanan kapı sonucunu kullanacaksa `--json` (0.5.0+) seçeneğini verin:
+
+```sh
+npx --no-install flowproof-contracts check flowproof-report/report.json --json
+```
+
+Komut stdout'a bir JSON nesnesi ve ardından yeni satır yazar. `0`, `1` ve `2` çıkış kodları korunur; JSON ayrıştırmak, süreç çıkış kodunu kontrol etmenin yerine geçmez. Varsayılan çıktı insan tarafından okunan metindir. Bu JSON bir kontrol özetidir; tekrar `check` girdisi yapılabilecek rapor zarfı değildir.
+
+Kimlik beklentisi istenmeyen, tek doğrulanmış senaryolu çıktı şu biçimdedir:
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "flowproof-check",
+  "status": "passed",
+  "exitCode": 0,
+  "evidence": {
+    "passed": true,
+    "summary": {
+      "total": 1, "defined": 1, "executed": 1, "verified": 1,
+      "failed": 0, "notRun": 0, "notApplicable": 0, "unspecified": 0
+    },
+    "issues": []
+  },
+  "expectations": {
+    "manifest": "not_requested",
+    "commit": "not_requested",
+    "projects": "not_requested"
+  },
+  "explanation": null,
+  "error": null,
+  "limitations": {
+    "freshnessVerified": false,
+    "originVerified": false,
+    "browserIdentityVerified": false
+  }
+}
+```
+
+| Alan | Anlamı |
+|---|---|
+| `status` / `exitCode` | `passed` / `0`, `failed` / `1` veya `invalid_input` / `2`. |
+| `evidence` | Yeniden hesaplanan `passed`, senaryo sayıları ve sabit issue kodları. Ayrı istenen bir beklenti başarısızken kanıtın kendisi başarılı olabilir. |
+| `expectations` | `manifest`, `commit` ve `projects` değerleri `not_requested`, `matched` veya `mismatch` olur; `commit` ayrıca `missing` olabilir. İstenen bütün beklentiler geçmelidir. |
+| `explanation` | Varsayılan `null`. `--explain` ile mevcut sınırlı açıklama tek JSON metni olarak eklenir; bu insan için tanı metnidir, yapılandırılmış API değildir. |
+| `error` | Başarısız kapı dahil, geçerli kanıtta `null`. Geçersiz girişte sabit `invalid_input` kodu ve genel mesaj bulunur. |
+
+`--json`, beklenti seçenekleri ve `--explain` ile rapor yolundan sonra istenen sırada birleştirilebilir. `check` çağrısında `--json` bulunduğunda bozuk seçenekler, geçersiz beklenti dosyaları, okunamayan raporlar ve geçersiz kanıt tek bir girdi-hatası JSON nesnesi üretir. Bu durumda `evidence`, `expectations` ve `explanation` alanları `null` olur; kısmi başarılı sonuç yazılmaz. Olağan doğrulama yolları JSON modunda stderr'e ek insan metni veya tanı yazmaz.
+
+Varsayılan JSON manifest içeriğini, rapor/beklenti yollarını, revizyon değerlerini, proje adlarını, ham hata mesajlarını ve test başlıklarını içermez. İsteğe bağlı `--explain`, terminal açıklamasıyla aynı kaçışlanmış beyan edilen kimlikleri içerir; kimlikler yine hassas veriden arındırılmalıdır. Aynı doğrulanmış giriş ve seçenekler için sonuç deterministiktir, zaman damgası içermez. Çevrimdışı kontrol güncelliği, kökeni, gerçek tarayıcı kimliğini veya uygulama doğruluğunu kanıtlamaz.
+
+CLI, `--json` için çıktı dosyası oluşturmaz. CI stdout'u kaydediyorsa giriş raporundan ayrı tutun ve komutun çıkış kodunu koruyun. Composite Action mevcut insan tarafından okunan log biçimini sürdürür; bu seçenek CLI'a aittir.
 
 ### Beklenen sözleşmeyi, revizyonu ve projeleri kontrol edin
 
@@ -284,10 +340,10 @@ Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false
 
 Sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
-0.4.0 GitHub Action, 0.3.0'daki `expected-manifest` ve `expected-commit` girdilerinin yanına isteğe bağlı `expected-projects` (workspace'e göre JSON dizi yolu) girdisini ekler. Varsayılan olarak hepsi boştur; önceki davranış korunur. Beklenen dosyaları rapordan bağımsız yazın. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.4.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
+0.4.0 GitHub Action, 0.3.0'daki `expected-manifest` ve `expected-commit` girdilerinin yanına isteğe bağlı `expected-projects` (workspace'e göre JSON dizi yolu) girdisini ekler. Varsayılan olarak hepsi boştur; önceki davranış korunur. Beklenen dosyaları rapordan bağımsız yazın. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.5.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.4.0
+- uses: TosunDebug/flowproof@v0.5.0
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json

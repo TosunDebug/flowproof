@@ -436,3 +436,62 @@ test('full project matrix satisfies independent manifest, commit and project exp
   assert.match(checked.stdout, /Expected manifest: matched\./);
   assert.match(checked.stdout, /Expected commit: matched\./);
 });
+
+test('JSON CLI reports independently bound real runner success', async () => {
+  const revision = 'a'.repeat(40);
+  const complete = await executeCase('json-success', HAPPY, {
+    config: { projects: [{ name: 'chromium' }] }, env: { GITHUB_SHA: revision },
+  });
+  assertPassed(complete);
+  const expectedManifest = join(complete.directory, 'authored-manifest.json');
+  const expectedProjects = join(complete.directory, 'authored-projects.json');
+  await writeFile(expectedManifest, JSON.stringify(MANIFEST), 'utf8');
+  await writeFile(expectedProjects, JSON.stringify(['chromium']), 'utf8');
+  const args = [join(workspace, 'dist/cli.js'), 'check',
+    join(complete.directory, 'report/report.json'), '--json', '--explain',
+    '--expect-manifest', expectedManifest, '--expect-projects', expectedProjects,
+    '--expect-commit', revision];
+  const checked = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 15000 });
+  assert.equal(checked.error, undefined);
+  assert.equal(checked.signal, null);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.equal(checked.stderr, '');
+  const output = JSON.parse(checked.stdout);
+  assert.equal(output.kind, 'flowproof-check');
+  assert.equal(output.status, 'passed');
+  assert.equal(output.exitCode, 0);
+  assert.equal(output.evidence.passed, true);
+  assert.equal(output.evidence.summary.verified, 1);
+  assert.deepEqual(output.expectations, { manifest: 'matched', commit: 'matched', projects: 'matched' });
+  assert.match(output.explanation, /No failing or unrun scenario rows/);
+
+  // A valid expectation mismatch differs from failed underlying evidence.
+  await writeFile(expectedProjects, JSON.stringify(['chromium', 'webkit']), 'utf8');
+  const mismatch = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 15000 });
+  assert.equal(mismatch.error, undefined);
+  assert.equal(mismatch.signal, null);
+  assert.equal(mismatch.status, 1, mismatch.stdout + mismatch.stderr);
+  const rejected = JSON.parse(mismatch.stdout);
+  assert.equal(rejected.status, 'failed');
+  assert.equal(rejected.evidence.passed, true);
+  assert.equal(rejected.expectations.projects, 'mismatch');
+});
+
+test('JSON CLI preserves a real missing-assertion runner failure', async () => {
+  const incomplete = await executeCase('json-missing-assertion', within(STEP + API));
+  assertRejected(incomplete, 'missing_assertion');
+  const checked = spawnSync(process.execPath, [join(workspace, 'dist/cli.js'), 'check',
+    join(incomplete.directory, 'report/report.json'), '--json', '--explain'],
+    { encoding: 'utf8', timeout: 15000 });
+  assert.equal(checked.error, undefined);
+  assert.equal(checked.signal, null);
+  assert.equal(checked.status, 1, checked.stdout + checked.stderr);
+  assert.equal(checked.stderr, '');
+  const output = JSON.parse(checked.stdout);
+  assert.equal(output.status, 'failed');
+  assert.equal(output.exitCode, 1);
+  assert.equal(output.evidence.passed, false);
+  assert.ok(output.evidence.issues.includes('missing_assertion'));
+  assert.match(output.explanation, /persist.*not_run/);
+  assert.equal(output.error, null);
+});

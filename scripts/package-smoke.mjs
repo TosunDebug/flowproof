@@ -214,6 +214,12 @@ async function runManualExample() {
       /1 passed/);
     recordReport('manual-readme', join(directory, 'flowproof-report/report.json'), true);
     cli('manual-check', ['check', 'flowproof-report/report.json'], directory);
+    const machine = cli('manual-check-json',
+      ['check', 'flowproof-report/report.json', '--json'], directory);
+    const machineResult = JSON.parse(machine.stdout);
+    assert.equal(machineResult.status, 'passed');
+    assert.equal(machineResult.exitCode, 0);
+    assert.equal(machineResult.evidence.summary.verified, 1);
     const expectedProjectsPath = join(scratch, 'manual-expected-projects.json');
     writeFileSync(expectedProjectsPath, JSON.stringify(['chromium']));
     const matchedProjects = cli('manual-check-expected-projects',
@@ -301,6 +307,13 @@ async function runGeneratedExample(parentType, name, demoName, includeLostSave) 
         ['check', join(targetName, 'flowproof-report/report.json'), '--explain'], directory, 1);
       assert.match(explained.stdout, /persisted/);
       assert.match(explained.stdout, /gate failed/);
+      const machine = cli(label + '-lost-save-json',
+        ['check', join(targetName, 'flowproof-report/report.json'), '--json', '--explain'], directory, 1);
+      const machineResult = JSON.parse(machine.stdout);
+      assert.equal(machineResult.status, 'failed');
+      assert.equal(machineResult.exitCode, 1);
+      assert.equal(machineResult.evidence.passed, false);
+      assert.match(machineResult.explanation, /persisted/);
     } finally {
       writeFileSync(specPath, originalSpec);
     }
@@ -329,12 +342,36 @@ async function runGeneratedExample(parentType, name, demoName, includeLostSave) 
   const bound = cli(label + '-check-expected-contract', boundArgs, directory);
   assert.match(bound.stdout, /Expected manifest: matched/);
   assert.match(bound.stdout, /Expected projects: matched/);
+  const machine = cli(label + '-bound-check-json', [...boundArgs, '--json'], directory);
+  const machineResult = JSON.parse(machine.stdout);
+  assert.equal(machineResult.status, 'passed');
+  assert.equal(machineResult.exitCode, 0);
+  assert.equal(machineResult.evidence.passed, true);
+  assert.equal(machineResult.expectations.manifest, 'matched');
+  assert.equal(machineResult.expectations.projects, 'matched');
+  assert.equal(machineResult.expectations.commit,
+    boundArgs.includes('--expect-commit') ? 'matched' : 'not_requested');
+  const invalid = cli(label + '-invalid-check-json',
+    ['check', join(targetName, 'flowproof-report/report.json'), '--json', '--expect-projects'], directory, 2);
+  const invalidResult = JSON.parse(invalid.stdout);
+  assert.equal(invalidResult.status, 'invalid_input');
+  assert.equal(invalidResult.exitCode, 2);
+  assert.equal(invalidResult.evidence, null);
+  assert.equal(invalidResult.expectations, null);
   const missingProjectsPath = join(scratch, label + '-missing-projects.json');
   writeFileSync(missingProjectsPath, JSON.stringify(['chromium', 'webkit']));
   const missingProjects = cli(label + '-reject-missing-project',
     ['check', join(targetName, 'flowproof-report/report.json'),
       '--expect-projects', missingProjectsPath, '--expect-manifest', expectedPath], directory, 1);
   assert.match(missingProjects.stdout, /Expected projects: mismatch/);
+  const machineMismatch = cli(label + '-missing-project-json',
+    ['check', join(targetName, 'flowproof-report/report.json'), '--json',
+      '--expect-projects', missingProjectsPath], directory, 1);
+  const mismatchResult = JSON.parse(machineMismatch.stdout);
+  assert.equal(mismatchResult.status, 'failed');
+  assert.equal(mismatchResult.exitCode, 1);
+  assert.equal(mismatchResult.evidence.passed, true);
+  assert.equal(mismatchResult.expectations.projects, 'mismatch');
   if (boundArgs.includes('--expect-commit')) assert.match(bound.stdout, /Expected commit: matched/);
   expectedManifest.flows[0].scenarios[0].requiredAssertions.push('syntheticNewRequirement');
   const changedPath = join(scratch, label + '-changed-manifest.json');
