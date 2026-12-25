@@ -1,5 +1,23 @@
 # FlowProof by TosunDebug — Türkçe kullanım rehberi
 
+[![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
+
+Kayıt başarılı göründüğü halde sayfa yenilenince veri kaybolmuşsa koşuyu başarısız sayın. [Bu depodan çalıştırın](#sentetik-demoyu-bu-çalışma-kopyasında-çalıştırın) (çıktı kısaltıldı):
+
+```text
+# Demo uygulaması başarı mesajı gösterir ama kaydı kaybeder. Bu deponun bir klonunda:
+$ npm run demo:broken
+  ...
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByTestId('saved-name')
+    Expected: "Sample task"
+    Received: "(none)"
+  ...
+FlowProof: 0/1 declared scenario(s) verified; gate failed.
+  ...
+Expected failure confirmed: success toast did not hide lost persistence. This verification wrapper exits 0.
+```
+
 Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
@@ -18,10 +36,21 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-Bu komutları tüketici projenin kökünden çalıştırın. Boş bir projeye başlıyorsanız önce `npm init -y` ile `package.json` oluşturun. Komutlar npm'de kullanılabilir olduğunda 0.5.0 sürümünü hedefler; önceki sürümlerde isteğe bağlı yapılandırılmış JSON kontrol çıktısı yoktur.
+npm registry şu anda 0.5.0 değil 0.2.0 sunuyor. Git ile 0.5.0 arşivini etiketinden üretip bir tüketici projeye (klonun yanındaki mevcut bir dizin) kurun.
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
+npm ci --ignore-scripts
+npm pack
+cd ../your-project
+npm init -y
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+```
+
+Ardından aynı tüketici dizininde:
+
+```sh
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -48,6 +77,8 @@ Kendi sözleşmelerinizi yazarken ayrı suite sınırını koruyun ve aşağıda
 ## Sentetik demoyu bu çalışma kopyasında çalıştırın
 
 ```sh
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
 npm ci
 npx --no-install playwright install chromium firefox webkit
 npm run build
@@ -89,11 +120,7 @@ npx --no-install playwright install chromium
 
 Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz kurulması ayrıca doğrulanır.
 
-Bu rehberde anlatılan sürümü registry üzerinden kurmak için:
-
-```sh
-npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
-```
+`@tosundebug/flowproof@0.5.0` henüz npm registry'de değil. [npm listesinde](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) göründüğünde registry komutu `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1` olur; o zamana kadar yukarıda üretilen arşivi kullanın.
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
 

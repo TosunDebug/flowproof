@@ -1,5 +1,23 @@
 # FlowProof by TosunDebug
 
+[![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
+
+Fail the run when a save looks successful but the data is gone after a reload. [Run it from this checkout](#try-the-synthetic-demo-from-this-checkout) (output shortened):
+
+```text
+# The demo app shows its success message but loses the record. From a clone of this repository:
+$ npm run demo:broken
+  ...
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByTestId('saved-name')
+    Expected: "Sample task"
+    Received: "(none)"
+  ...
+FlowProof: 0/1 declared scenario(s) verified; gate failed.
+  ...
+Expected failure confirmed: success toast did not hide lost persistence. This verification wrapper exits 0.
+```
+
 Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
@@ -18,10 +36,21 @@ An empty check callback fails. The meaning of an assertion remains your responsi
 
 ## Quick start: an isolated synthetic demo
 
-Run these commands from a consumer project's root. If you are starting an empty project, create its `package.json` with `npm init -y` first. The commands target version 0.5.0 once available in npm; earlier releases do not include the optional structured JSON check output.
+The npm registry currently offers 0.2.0, not 0.5.0. With Git, build the 0.5.0 archive from its tag and install it in a consumer project (an existing directory next to the clone; `npm init -y` keeps the fields of an existing `package.json`).
 
 ```sh
-npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
+npm ci --ignore-scripts
+npm pack
+cd ../your-project
+npm init -y
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+```
+
+Then, in the same consumer directory:
+
+```sh
 npm exec --no -- flowproof-contracts init --demo
 npm exec --no -- playwright install chromium
 npm --prefix flowproof-demo test
@@ -48,6 +77,8 @@ To author your own contracts, keep the dedicated-suite boundary and use the manu
 ## Try the synthetic demo from this checkout
 
 ```sh
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
 npm ci
 npx --no-install playwright install chromium firefox webkit
 npm run build
@@ -89,11 +120,7 @@ npx --no-install playwright install chromium
 
 This validates a local packed artifact. A clean installation from the public registry is a separate release check.
 
-For a registry installation of the version described by this guide, use:
-
-```sh
-npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
-```
+`@tosundebug/flowproof@0.5.0` is not on the npm registry yet. Once [npm lists it](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), the registry command is `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1`; until then use the archive built above.
 
 Do not use the unscoped npm package as a substitute.
 
