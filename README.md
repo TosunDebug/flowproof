@@ -36,16 +36,12 @@ An empty check callback fails. The meaning of an assertion remains your responsi
 
 ## Quick start: an isolated synthetic demo
 
-The npm registry currently offers 0.2.0, not 0.5.0. With Git, build the 0.5.0 archive from its tag and install it in a consumer project (an existing directory next to the clone; `npm init -y` keeps the fields of an existing `package.json`).
+Install 0.5.0 from npm in a consumer project (an existing directory; `npm init -y` keeps the fields of an existing `package.json`).
 
 ```sh
-git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
-cd flowproof
-npm ci --ignore-scripts
-npm pack
-cd ../your-project
+cd your-project
 npm init -y
-npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 ```
 
 Then, in the same consumer directory:
@@ -73,6 +69,20 @@ The dedicated Chromium suite starts and stops the packaged loopback server throu
 The report is `flowproof-demo/flowproof-report/report.json`, with HTML at `flowproof-demo/flowproof-report/index.html`. Playwright artifacts stay under `flowproof-demo/test-results`. The demo checks API status, business result, UI feedback and the value after reload in one attempt. It uses synthetic server-memory data; a demo PASS does not verify your application or database durability.
 
 To author your own contracts, keep the dedicated-suite boundary and use the manual API below. The generated demo is an example, not automatic discovery of your application's rules.
+
+### Build the archive from source instead
+
+With Git, build the 0.5.0 archive from its tag and install it in a consumer project (an existing directory next to the clone).
+
+```sh
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
+npm ci --ignore-scripts
+npm pack
+cd ../your-project
+npm init -y
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+```
 
 ## Try the synthetic demo from this checkout
 
@@ -120,7 +130,7 @@ npx --no-install playwright install chromium
 
 This validates a local packed artifact. A clean installation from the public registry is a separate release check.
 
-`@tosundebug/flowproof@0.5.0` is not on the npm registry yet. Once [npm lists it](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), the registry command is `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1`; until then use the archive built above.
+To install from the [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) instead, use `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1`.
 
 Do not use the unscoped npm package as a substitute.
 
