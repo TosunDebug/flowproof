@@ -36,16 +36,12 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-npm registry şu anda 0.5.0 değil 0.2.0 sunuyor. Git ile 0.5.0 arşivini etiketinden üretip bir tüketici projeye (klonun yanındaki mevcut bir dizin) kurun.
+0.5.0 sürümünü npm üzerinden bir tüketici projeye (mevcut bir dizin) kurun; `npm init -y` mevcut `package.json` alanlarını korur.
 
 ```sh
-git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
-cd flowproof
-npm ci --ignore-scripts
-npm pack
-cd ../your-project
+cd your-project
 npm init -y
-npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
 ```
 
 Ardından aynı tüketici dizininde:
@@ -73,6 +69,20 @@ Ayrı Chromium suite'i, paket içindeki loopback sunucusunu Playwright üzerinde
 Rapor `flowproof-demo/flowproof-report/report.json`, HTML ise `flowproof-demo/flowproof-report/index.html` yolundadır. Playwright çıktıları `flowproof-demo/test-results` altında kalır. Demo aynı denemede API durumunu, iş sonucunu, arayüz geri bildirimini ve yenilemeden sonraki değeri kontrol eder. Sentetik sunucu belleği kullanır; demo PASS sonucu sizin uygulamanızı veya veritabanı dayanıklılığını doğrulamaz.
 
 Kendi sözleşmelerinizi yazarken ayrı suite sınırını koruyun ve aşağıdaki elle kurulum API'sini kullanın. Oluşturulan demo bir örnektir; uygulamanızın kurallarını otomatik keşfetmez.
+
+### Bunun yerine arşivi kaynaktan üretin
+
+Git ile 0.5.0 arşivini etiketinden üretip bir tüketici projeye (klonun yanındaki mevcut bir dizin) kurun.
+
+```sh
+git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+cd flowproof
+npm ci --ignore-scripts
+npm pack
+cd ../your-project
+npm init -y
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+```
 
 ## Sentetik demoyu bu çalışma kopyasında çalıştırın
 
@@ -120,7 +130,7 @@ npx --no-install playwright install chromium
 
 Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz kurulması ayrıca doğrulanır.
 
-`@tosundebug/flowproof@0.5.0` henüz npm registry'de değil. [npm listesinde](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) göründüğünde registry komutu `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1` olur; o zamana kadar yukarıda üretilen arşivi kullanın.
+Bunun yerine [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) üzerinden kurmak için `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1` komutunu kullanın.
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
 

@@ -1,0 +1,55 @@
+name: Publish to npm
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Release gate
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          tag="refs/tags/v$version"
+          if ! git rev-parse -q --verify "$tag^{commit}" >/dev/null; then
+            echo "::error::Tag v$version does not exist."
+            exit 1
+          fi
+          if ! git diff --quiet "$tag" HEAD -- . ':(exclude)README.md' ':(exclude)docs' ':(exclude).github'; then
+            git diff --name-only "$tag" HEAD -- . ':(exclude)README.md' ':(exclude)docs' ':(exclude).github'
+            echo "::error::Files outside README.md, docs/ and .github/ changed since v$version."
+            exit 1
+          fi
+          versions="$(npm view "$name" versions --json)"
+          if node -e 'process.exit([].concat(JSON.parse(process.argv[1])).includes(process.argv[2]) ? 0 : 1)' "$versions" "$version"; then
+            echo "::error::$name@$version is already on npm."
+            exit 1
+          fi
+      - name: Require npm 11.5.1 or newer for trusted publishing
+        run: |
+          node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)' "$(npm --version)"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - run: npm run test:package
+      - run: npm publish
