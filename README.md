@@ -1,5 +1,7 @@
 # FlowProof by TosunDebug
 
+**[Quick start](#quick-start-an-isolated-synthetic-demo)** · [npm package](https://www.npmjs.com/package/@tosundebug/flowproof) · [Türkçe](docs/README.tr.md)
+
 [![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
 
 Fail the run when a save looks successful but the data is gone after a reload. [Run it from this checkout](#try-the-synthetic-demo-from-this-checkout) (output shortened):
@@ -21,8 +23,6 @@ Expected failure confirmed: success toast did not hide lost persistence. This ve
 Contract evidence for Playwright user flows.
 
 FlowProof checks whether a test-defined operation completed all of its required steps and assertions in one Playwright test attempt. A save flow can require a successful API status, a successful business result, visible UI feedback, and the saved value after a reload.
-
-**Version guide: 0.5.0.** These instructions target `@tosundebug/flowproof@0.5.0`. The optional `check --json` output requires 0.5.0. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 [Türkçe rehber](docs/README.tr.md) · [Scope and limitations](docs/NOT_SUPPORTED.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -395,6 +395,8 @@ Reports contain the supplied contract and minimal technical outcomes. FlowProof 
 Playwright's own artifacts are separate. Keep the manifest synthetic, inspect generated files before sharing, and enable additional artifacts only when their contents are appropriate.
 
 ## Compatibility and release evidence
+
+**Version guide: 0.5.0.** These instructions target `@tosundebug/flowproof@0.5.0`. The optional `check --json` output requires 0.5.0. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 The integration target remains Playwright 1.66.1. The package engine range remains Node `>=22.14.0 <27`; the recorded release matrix uses the Node 22/24/26 lines. An engine range is not proof that every intervening Node release was tested.
 

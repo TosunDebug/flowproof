@@ -1,5 +1,7 @@
 # FlowProof by TosunDebug — Türkçe kullanım rehberi
 
+**[Hızlı başlangıç](#hızlı-başlangıç-yalıtılmış-sentetik-demo)** · [npm paketi](https://www.npmjs.com/package/@tosundebug/flowproof) · [English](../README.md)
+
 [![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
 
 Kayıt başarılı göründüğü halde sayfa yenilenince veri kaybolmuşsa koşuyu başarısız sayın. [Bu depodan çalıştırın](#sentetik-demoyu-bu-çalışma-kopyasında-çalıştırın) (çıktı kısaltıldı):
@@ -21,8 +23,6 @@ Expected failure confirmed: success toast did not hide lost persistence. This ve
 Playwright kullanıcı akışları için sözleşme kanıtı.
 
 FlowProof, testte tanımladığınız bir işlemin bütün zorunlu adım ve doğrulamalarının aynı Playwright test denemesinde tamamlandığını denetler. Örneğin kaydetme işleminde API durum kodunu, API'nin iş sonucunu, arayüz geri bildirimini ve sayfa yenilendikten sonra verinin hâlâ bulunduğunu ayrı ayrı zorunlu kılabilirsiniz.
-
-**Sürüm rehberi: 0.5.0.** Bu talimatlar `@tosundebug/flowproof@0.5.0` içindir. İsteğe bağlı `check --json` çıktısı 0.5.0 gerektirir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 [English README](../README.md) · [Desteklenmeyen davranışlar](NOT_SUPPORTED.md) · [Katkı](../CONTRIBUTING.md) · [Güvenlik](../SECURITY.md) · [Değişiklik kaydı](../CHANGELOG.md)
 
@@ -395,6 +395,8 @@ Rapor, açıkça verdiğiniz sözleşme ve sınırlı teknik sonuçları içerir
 Playwright'ın kendi artifact'leri ayrı yapılandırılır ve hassas bilgi içerebilir. Manifestte sentetik değerler kullanın; dosyaları paylaşmadan önce inceleyin.
 
 ## Uyumluluk ve yayın kanıtı
+
+**Sürüm rehberi: 0.5.0.** Bu talimatlar `@tosundebug/flowproof@0.5.0` içindir. İsteğe bağlı `check --json` çıktısı 0.5.0 gerektirir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 Entegrasyon hedefi Playwright 1.66.1 olarak kalır. Paketin engine aralığı Node `>=22.14.0 <27`; kaydedilmiş sürüm matrisi Node 22/24/26 hatlarını kullanır. Engine aralığı, aradaki her Node sürümünün test edildiğini kanıtlamaz.
 
