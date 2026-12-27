@@ -1,6 +1,8 @@
 name: Publish to npm
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 concurrency:
@@ -8,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'TosunDebug/flowproof' && (github.ref == 'refs/heads/main' || (github.event_name == 'release' && github.event.release.author.login == 'TosunDebug' && !github.event.release.prerelease))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -28,6 +30,12 @@ jobs:
           name="$(node -p "require('./package.json').name")"
           version="$(node -p "require('./package.json').version")"
           tag="refs/tags/v$version"
+          test "$name" = '@tosundebug/flowproof'
+          if [[ "$GITHUB_EVENT_NAME" = release ]]; then
+            test "$GITHUB_REF" = "$tag"
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          fi
           if ! git rev-parse -q --verify "$tag^{commit}" >/dev/null; then
             echo "::error::Tag v$version does not exist."
             exit 1
@@ -61,7 +69,7 @@ jobs:
           retention-days: 1
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'TosunDebug/flowproof' && (github.ref == 'refs/heads/main' || (github.event_name == 'release' && github.event.release.author.login == 'TosunDebug' && !github.event.release.prerelease))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
