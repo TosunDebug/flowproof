@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
 
+**“Başarıyla kaydedildi” mesajının arkasındaki veri kaybını test aşamasında yakalayın.**
+
+Müşteri kaydettiği verinin daha sonra kaybolduğunu fark ettiğinde uygulamaya duyduğu güveni kaybeder. FlowProof, ekiplerin bir Playwright kullanıcı akışı için tanımladıkları kontrolleri zorunlu kılarak, örneğin sayfa yenilendikten sonra kaydedilen değerin hâlâ bulunduğunu doğrulayarak bu hatayı yayın öncesinde yakalamalarına yardımcı olur. Zorunlu kontrol eksikse veya başarısızsa akış doğrulanmış sayılamaz.
+
 Kayıt başarılı göründüğü halde sayfa yenilenince veri kaybolmuşsa koşuyu başarısız sayın. [Bu depodan çalıştırın](#sentetik-demoyu-bu-çalışma-kopyasında-çalıştırın) (çıktı kısaltıldı):
 
 ```text

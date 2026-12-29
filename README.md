@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
 
+**Catch the ‘Saved successfully’ message that hides lost data.**
+
+When a customer saves a record and discovers later that it disappeared, they lose trust in the application. FlowProof helps teams catch that failure before release by requiring the checks they declare for a Playwright user flow, including verification of the saved value after a reload. If a required check is missing or fails, that flow cannot be verified.
+
 Fail the run when a save looks successful but the data is gone after a reload. [Run it from this checkout](#try-the-synthetic-demo-from-this-checkout) (output shortened):
 
 ```text
