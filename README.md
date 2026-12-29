@@ -40,12 +40,12 @@ An empty check callback fails. The meaning of an assertion remains your responsi
 
 ## Quick start: an isolated synthetic demo
 
-Install 0.5.1 from npm in a consumer project (an existing directory; `npm init -y` keeps the fields of an existing `package.json`).
+Install 0.6.0 from npm in a consumer project (an existing directory; `npm init -y` keeps the fields of an existing `package.json`).
 
 ```sh
 cd your-project
 npm init -y
-npm install --save-dev @tosundebug/flowproof@0.5.1 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.6.0 @playwright/test@1.66.1
 ```
 
 Then, in the same consumer directory:
@@ -76,22 +76,22 @@ To author your own contracts, keep the dedicated-suite boundary and use the manu
 
 ### Build the archive from source instead
 
-With Git, build the 0.5.1 archive from its tag and install it in a consumer project (an existing directory next to the clone).
+With Git, build the 0.6.0 archive from its tag and install it in a consumer project (an existing directory next to the clone).
 
 ```sh
-git clone --depth 1 --branch v0.5.1 https://github.com/TosunDebug/flowproof.git
+git clone --depth 1 --branch v0.6.0 https://github.com/TosunDebug/flowproof.git
 cd flowproof
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
 npm init -y
-npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.1.tgz @playwright/test@1.66.1
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.6.0.tgz @playwright/test@1.66.1
 ```
 
 ## Try the synthetic demo from this checkout
 
 ```sh
-git clone --depth 1 --branch v0.5.1 https://github.com/TosunDebug/flowproof.git
+git clone --depth 1 --branch v0.6.0 https://github.com/TosunDebug/flowproof.git
 cd flowproof
 npm ci
 npx --no-install playwright install chromium firefox webkit
@@ -136,7 +136,7 @@ npx --no-install playwright install chromium
 
 This validates a local packed artifact. A clean installation from the public registry is a separate release check.
 
-To install from the [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) instead, use `npm install --save-dev @tosundebug/flowproof@0.5.1 @playwright/test@1.66.1`.
+To install from the [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) instead, use `npm install --save-dev @tosundebug/flowproof@0.6.0 @playwright/test@1.66.1`.
 
 Do not use the unscoped npm package as a substitute.
 
@@ -298,7 +298,13 @@ Place `--explain` after the report filename. It keeps the same exit codes and us
 
 ### Machine-readable checks for CI
 
-Use `--json` (0.5.0+) when a script needs the recomputed gate result without parsing terminal prose:
+For bounded structured scenario and obligation statuses, add `--details` (0.6.0+). This includes at most 25 scenarios and 20 assertions and 20 steps per scenario. Omitted counts expose truncation. Identifiers from your contract and project names are included only when requested, so avoid sensitive names and inspect the output before sharing. Raw failure messages are not included. The report contains the full evidence; the check recomputes its result. Neither output establishes freshness or origin.
+
+```sh
+npx --no-install flowproof-contracts check flowproof-report/report.json --json --details
+```
+
+Use `--json` alone (0.5.0+) when a script only needs the recomputed gate summary:
 
 ```sh
 npx --no-install flowproof-contracts check flowproof-report/report.json --json
@@ -383,10 +389,10 @@ Flaky retries fail by default. Reporter option `failOnFlaky: false` permits eval
 
 Sharding and blob-report merging are unsupported. Retrying assertion containers with transient nested failures, including `expect.toPass` and `expect.poll`, are also outside the supported verification contract. See [the full boundaries](docs/NOT_SUPPORTED.md).
 
-The GitHub Action in 0.4.0 adds optional `expected-projects` (workspace-relative JSON array path), alongside `expected-manifest` and `expected-commit` from 0.3.0. All default to empty, preserving the original behavior. Author the expected files independently of the report. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.5.1`. Marketplace listing is separate and is not claimed.
+The GitHub Action in 0.4.0 adds optional `expected-projects` (workspace-relative JSON array path), alongside `expected-manifest` and `expected-commit` from 0.3.0. All default to empty, preserving the original behavior. Author the expected files independently of the report. When available, pin the verified release source commit or use `TosunDebug/flowproof@v0.6.0`. Marketplace listing is separate and is not claimed.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.5.1
+- uses: TosunDebug/flowproof@v0.6.0
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json
@@ -402,7 +408,7 @@ Playwright's own artifacts are separate. Keep the manifest synthetic, inspect ge
 
 ## Compatibility and release evidence
 
-**Version guide: 0.5.1.** These instructions target `@tosundebug/flowproof@0.5.1`. The optional `check --json` output requires 0.5.0. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
+**Version guide: 0.6.0.** These instructions target `@tosundebug/flowproof@0.6.0`. The optional `check --json` output requires 0.5.0. The optional `--expect-projects` check requires 0.4.0. The `--expect-manifest` and `--expect-commit` checks require 0.3.0. The `init --demo` and `check --explain` commands were added in 0.2.0; the published 0.1.0 release provides the manual API and the original validate/check/render commands. Check [npm versions](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) for availability and the [version-specific release notes](https://github.com/TosunDebug/flowproof/releases) for executed validation. The unscoped `flowproof` package is a different project.
 
 The integration target remains Playwright 1.66.1. The package engine range remains Node `>=22.14.0 <27`; the recorded release matrix uses the Node 22/24/26 lines. An engine range is not proof that every intervening Node release was tested.
 
