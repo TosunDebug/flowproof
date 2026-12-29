@@ -18,10 +18,16 @@ test('saves and persists',async({page,flow})=>{
   await f.step('open',()=>open(page,process.env.FLOWPROOF_FAULT ?? 'persistent'));
   const response=await f.step('save',()=>save(page,'Sample task'));
   await f.check('api-status',()=>expect(response.status()).toBe(Number(process.env.FLOWPROOF_EXPECT_STATUS ?? 201)));
-  await f.check('api-business',async()=>expect((await response.json()).ok).toBe(true));
+  const saved = await response.json();
+  await f.check('api-business',async()=>{expect(saved.ok).toBe(true);expect(saved.id).toMatch(/^[0-9a-f-]{36}$/);});
   await f.check('saved',async()=>{await expect(page.getByRole('status')).toHaveText('Saved');await expect(page.getByTestId('saved-name')).toHaveText('Sample task');});
   await f.step('reload',()=>page.reload());
-  await f.check('persisted',()=>expect(page.getByTestId('saved-name')).toHaveText('Sample task'));
+  await f.check('persisted',async()=>{
+   await expect(page.getByTestId('saved-name')).toHaveText('Sample task');
+   await expect(page.getByTestId('saved-id')).toHaveText(saved.id);
+   const state=await stored(page);
+   expect(state.records).toEqual([{id:saved.id,name:'Sample task'}]);
+  });
  });
 });
 test('invalid input performs no write',async({page,flow})=>{
@@ -50,8 +56,13 @@ test('explicit application retry preserves the result',async({page,flow})=>{
   await f.check('first-error',async()=>{expect(first.status()).toBe(503);await expect(page.getByRole('status')).toHaveText('Save failed');});
   const next=await f.step('retry-save',()=>save(page,'Retry task'));
   await f.check('retry-status',()=>expect(next.status()).toBe(201));
+  const saved=await next.json();
   await f.step('reload',()=>page.reload());
-  await f.check('persisted',()=>expect(page.getByTestId('saved-name')).toHaveText('Retry task'));
+  await f.check('persisted',async()=>{
+   await expect(page.getByTestId('saved-name')).toHaveText('Retry task');
+   await expect(page.getByTestId('saved-id')).toHaveText(saved.id);
+   expect((await stored(page)).records).toEqual([{id:saved.id,name:'Retry task'}]);
+  });
  });
 });
 test('busy form prevents duplicate writes',async({page,flow})=>{
@@ -70,13 +81,17 @@ test('busy form prevents duplicate writes',async({page,flow})=>{
 });
 test('edits the stored record',async({page,flow})=>{
  await flow.run('record-edit','happy',async f=>{
-  await f.step('seed',async()=>{const r=await page.request.post('/api/records',{data:{name:'Old task'}});expect(r.status()).toBe(201);});
+  const seeded=await f.step('seed',async()=>{const r=await page.request.post('/api/records',{data:{name:'Old task'}});expect(r.status()).toBe(201);return await r.json();});
   await f.step('open',()=>open(page));
   const response=await f.step('save',()=>save(page,'Edited task','PUT'));
   await f.check('api-status',()=>expect(response.status()).toBe(200));
   await f.check('saved',()=>expect(page.getByTestId('saved-name')).toHaveText('Edited task'));
   await f.step('reload',()=>page.reload());
-  await f.check('persisted',()=>expect(page.getByTestId('saved-name')).toHaveText('Edited task'));
+  await f.check('persisted',async()=>{
+   await expect(page.getByTestId('saved-name')).toHaveText('Edited task');
+   await expect(page.getByTestId('saved-id')).toHaveText(seeded.id);
+   expect((await stored(page)).records).toEqual([{id:seeded.id,name:'Edited task'}]);
+  });
  });
 });
 test('deletes and confirms after reload',async({page,flow})=>{
@@ -90,6 +105,10 @@ test('deletes and confirms after reload',async({page,flow})=>{
   await f.check('api-status',()=>expect(response.status()).toBe(200));
   await f.check('removed',()=>expect(page.getByTestId('saved-name')).toHaveText('(none)'));
   await f.step('reload',()=>page.reload());
-  await f.check('persisted',()=>expect(page.getByTestId('saved-name')).toHaveText('(none)'));
+  await f.check('persisted',async()=>{
+   await expect(page.getByTestId('saved-name')).toHaveText('(none)');
+   await expect(page.getByTestId('saved-id')).toHaveText('(none)');
+   expect((await stored(page)).records).toEqual([]);
+  });
  });
 });

@@ -24,7 +24,7 @@ const server = createServer(async (req,res) => {
   let sid = /(?:^|; )fp-session=([a-f0-9-]+)/.exec(req.headers.cookie ?? '')?.[1];
   if (!sid || !sessions.has(sid)) {
     sid = randomUUID();
-    sessions.set(sid,{name:null,attempts:0,writes:0});
+    sessions.set(sid,{id:null,name:null,attempts:0,writes:0,duplicate:false});
     res.setHeader('set-cookie','fp-session='+sid+'; Path=/; SameSite=Strict; HttpOnly');
   }
   const state = sessions.get(sid);
@@ -34,10 +34,14 @@ const server = createServer(async (req,res) => {
     return;
   }
   if (path !== '/api/records') return reply(res,404,{ok:false});
-  if (req.method === 'GET') return reply(res,200,{ok:true,...state});
+  if (req.method === 'GET') {
+    const records = state.name === null ? [] : [{id:state.id,name:state.name}];
+    if (state.duplicate) records.push({...records[0]});
+    return reply(res,200,{ok:true,...state,records});
+  }
   if (req.method === 'DELETE') {
-    state.name=null; state.writes++;
-    return reply(res,200,{ok:true,name:null});
+    state.id=null; state.name=null; state.duplicate=false; state.writes++;
+    return reply(res,200,{ok:true,id:null,name:null});
   }
   if (!['POST','PUT'].includes(req.method)) return reply(res,405,{ok:false});
   try {
@@ -48,8 +52,12 @@ const server = createServer(async (req,res) => {
     if (mode === 'server-error' || (mode === 'retry' && state.attempts === 1)) return reply(res,503,{ok:false});
     if (mode === 'business-error') return reply(res,200,{ok:false});
     if (typeof value.name !== 'string' || value.name.trim().length < 2) return reply(res,400,{ok:false});
-    if (mode !== 'lost-save') { state.name=value.name.trim(); state.writes++; }
-    return reply(res,req.method==='POST'?201:200,{ok:true,name:value.name.trim()});
+    const id = req.method === 'PUT' && state.id ? state.id : randomUUID();
+    if (mode !== 'lost-save') {
+      state.id = mode === 'wrong-id' ? randomUUID() : mode === 'missing-id' ? null : id;
+      state.name=value.name.trim(); state.duplicate=mode === 'duplicate-record'; state.writes++;
+    }
+    return reply(res,req.method==='POST'?201:200,{ok:true,id,name:value.name.trim()});
   } catch { return reply(res,400,{ok:false}); }
 });
 server.listen(port,'127.0.0.1',()=>process.stdout.write('Synthetic CRUD fixture listening on loopback\n'));
