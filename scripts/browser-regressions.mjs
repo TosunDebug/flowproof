@@ -8,6 +8,9 @@ const cases=[
  {name:'lost-save',mode:'lost-save',expected:201,assertion:'persisted'},
  {name:'http200-business-error',mode:'business-error',expected:200,assertion:'api-business'},
  {name:'stale-ui',mode:'stale-ui',expected:201,assertion:'saved'},
+ {name:'same-name-wrong-id',mode:'wrong-id',expected:201,assertion:'persisted'},
+ {name:'same-name-missing-id',mode:'missing-id',expected:201,assertion:'persisted'},
+ {name:'duplicate-record',mode:'duplicate-record',expected:201,assertion:'persisted'},
  {name:'server-error',mode:'server-error',expected:201,assertion:'api-status'},
  {name:'fixed-persistence',mode:'persistent',expected:201,assertion:null},
 ];

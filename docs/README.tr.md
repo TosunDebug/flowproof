@@ -1,5 +1,7 @@
 # FlowProof by TosunDebug — Türkçe kullanım rehberi
 
+Sentetik tek kayıt demosu, kaydetmenin döndürdüğü yeni kimliği yenileme sonrasında okunan kimlik ve adla karşılaştırır ve tam bir eşleşen kayıt olduğunu doğrular. Bellekte tutulan bu örnek, veritabanı dayanıklılığını veya sunucunun yeniden başlamasından sonraki durumu kanıtlamaz.
+
 **[Hızlı başlangıç](#hızlı-başlangıç-yalıtılmış-sentetik-demo)** · [npm paketi](https://www.npmjs.com/package/@tosundebug/flowproof) · [English](../README.md)
 
 [![CI](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/flowproof/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) [![npm](https://img.shields.io/npm/v/%40tosundebug%2Fflowproof)](https://www.npmjs.com/package/@tosundebug/flowproof)
@@ -40,12 +42,12 @@ Boş check callback'i başarısızdır. Assertion'ın gerçek iş kuralını do�
 
 ## Hızlı başlangıç: yalıtılmış sentetik demo
 
-0.5.0 sürümünü npm üzerinden bir tüketici projeye (mevcut bir dizin) kurun; `npm init -y` mevcut `package.json` alanlarını korur.
+0.5.1 sürümünü npm üzerinden bir tüketici projeye (mevcut bir dizin) kurun; `npm init -y` mevcut `package.json` alanlarını korur.
 
 ```sh
 cd your-project
 npm init -y
-npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1
+npm install --save-dev @tosundebug/flowproof@0.5.1 @playwright/test@1.66.1
 ```
 
 Ardından aynı tüketici dizininde:
@@ -76,22 +78,22 @@ Kendi sözleşmelerinizi yazarken ayrı suite sınırını koruyun ve aşağıda
 
 ### Bunun yerine arşivi kaynaktan üretin
 
-Git ile 0.5.0 arşivini etiketinden üretip bir tüketici projeye (klonun yanındaki mevcut bir dizin) kurun.
+Git ile 0.5.1 arşivini etiketinden üretip bir tüketici projeye (klonun yanındaki mevcut bir dizin) kurun.
 
 ```sh
-git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+git clone --depth 1 --branch v0.5.1 https://github.com/TosunDebug/flowproof.git
 cd flowproof
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
 npm init -y
-npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.0.tgz @playwright/test@1.66.1
+npm install --save-dev ../flowproof/tosundebug-flowproof-0.5.1.tgz @playwright/test@1.66.1
 ```
 
 ## Sentetik demoyu bu çalışma kopyasında çalıştırın
 
 ```sh
-git clone --depth 1 --branch v0.5.0 https://github.com/TosunDebug/flowproof.git
+git clone --depth 1 --branch v0.5.1 https://github.com/TosunDebug/flowproof.git
 cd flowproof
 npm ci
 npx --no-install playwright install chromium firefox webkit
@@ -134,7 +136,7 @@ npx --no-install playwright install chromium
 
 Bu işlem yerel paket arşivini sınar. npm registry'den aynı sürümün temiz kurulması ayrıca doğrulanır.
 
-Bunun yerine [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) üzerinden kurmak için `npm install --save-dev @tosundebug/flowproof@0.5.0 @playwright/test@1.66.1` komutunu kullanın.
+Bunun yerine [npm registry](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions) üzerinden kurmak için `npm install --save-dev @tosundebug/flowproof@0.5.1 @playwright/test@1.66.1` komutunu kullanın.
 
 Scope içermeyen başka paketi bunun yerine kurmayın.
 
@@ -381,10 +383,10 @@ Flaky retry varsayılan olarak başarısızdır. Reporter'da `failOnFlaky: false
 
 Sharding ve blob-report merge desteklenmez. `expect.toPass`, `expect.poll` ve benzeri retry konteynerlerinin içindeki geçici başarısız beklentiler başarılı kanıt olarak yorumlanmaz. Ayrıntılar [NOT_SUPPORTED](NOT_SUPPORTED.md) içinde.
 
-0.4.0 GitHub Action, 0.3.0'daki `expected-manifest` ve `expected-commit` girdilerinin yanına isteğe bağlı `expected-projects` (workspace'e göre JSON dizi yolu) girdisini ekler. Varsayılan olarak hepsi boştur; önceki davranış korunur. Beklenen dosyaları rapordan bağımsız yazın. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.5.0` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
+0.4.0 GitHub Action, 0.3.0'daki `expected-manifest` ve `expected-commit` girdilerinin yanına isteğe bağlı `expected-projects` (workspace'e göre JSON dizi yolu) girdisini ekler. Varsayılan olarak hepsi boştur; önceki davranış korunur. Beklenen dosyaları rapordan bağımsız yazın. Sürüm kullanılabilir olduğunda doğrulanmış kaynak commit'ini sabitleyin veya `TosunDebug/flowproof@v0.5.1` kullanın. Marketplace listelenmesi ayrı bir adımdır ve gerçekleştiği iddia edilmez.
 
 ```yaml
-- uses: TosunDebug/flowproof@v0.5.0
+- uses: TosunDebug/flowproof@v0.5.1
   with:
     report: flowproof-report/report.json
     expected-manifest: current-flows.json
@@ -400,7 +402,7 @@ Playwright'ın kendi artifact'leri ayrı yapılandırılır ve hassas bilgi içe
 
 ## Uyumluluk ve yayın kanıtı
 
-**Sürüm rehberi: 0.5.0.** Bu talimatlar `@tosundebug/flowproof@0.5.0` içindir. İsteğe bağlı `check --json` çıktısı 0.5.0 gerektirir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
+**Sürüm rehberi: 0.5.1.** Bu talimatlar `@tosundebug/flowproof@0.5.1` içindir. İsteğe bağlı `check --json` çıktısı 0.5.0 gerektirir. İsteğe bağlı `--expect-projects` kontrolü 0.4.0 gerektirir. `--expect-manifest` ve `--expect-commit` kontrolleri 0.3.0 gerektirir. `init --demo` ve `check --explain` komutları 0.2.0'da eklendi; yayımlanmış 0.1.0 sürümü elle kurulan API'yi ve önceki validate/check/render komutlarını sağlar. Kullanılabilir sürümler için [npm sürüm listesini](https://www.npmjs.com/package/@tosundebug/flowproof?activeTab=versions), gerçekten çalıştırılmış kontroller için [sürüme ait yayın notlarını](https://github.com/TosunDebug/flowproof/releases) inceleyin. Scope içermeyen `flowproof` paketi başka bir projedir.
 
 Entegrasyon hedefi Playwright 1.66.1 olarak kalır. Paketin engine aralığı Node `>=22.14.0 <27`; kaydedilmiş sürüm matrisi Node 22/24/26 hatlarını kullanır. Engine aralığı, aradaki her Node sürümünün test edildiğini kanıtlamaz.
 

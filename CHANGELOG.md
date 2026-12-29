@@ -1,5 +1,15 @@
 # Changelog / Değişiklik kaydı
 
+## 0.5.1
+
+- The synthetic single-record save checks its fresh ID after reload and verifies exactly one matching record.
+- Add fixtures for the same name with a wrong or missing ID and a duplicate match.
+
+### Türkçe
+
+- Sentetik tek kayıt örneği, yeni kimliği yenilemeden sonra ve tam bir eşleşen kayıt bulunduğunu doğrular.
+- Aynı isimli yanlış veya eksik kimlik ve yinelenen eşleşme için regresyon senaryoları eklendi.
+
 Version entries describe behavior changes. Actual runtime/browser, package, registry and CI results belong to the linked release evidence; unrun checks remain NOT_RUN. English and Turkish sections describe the same material scope.
 
 Sürüm kayıtları davranış değişikliklerini anlatır. Gerçek runtime/tarayıcı, paket, registry ve CI sonuçları bağlantılı yayın kanıtında tutulur; çalıştırılmayanlar NOT_RUN kalır. English ve Türkçe bölümleri aynı maddi kapsamı anlatır.

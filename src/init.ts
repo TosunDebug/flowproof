@@ -264,14 +264,19 @@ test('save survives a page reload', async ({ page, flow }) => {
     });
 
     await f.check('api-status', () => expect(response.status()).toBe(201));
+    const saved = await response.json();
     await f.check('api-business', async () => {
-      expect(await response.json()).toMatchObject({ ok: true, name: 'Sample task' });
+      expect(saved).toMatchObject({ ok: true, name: 'Sample task' });
+      expect(saved.id).toMatch(/^[0-9a-f-]{36}$/);
     });
     await f.check('saved', () => expect(page.getByRole('status')).toHaveText('Saved'));
     await f.step('reload', () => page.reload());
-    await f.check('persisted', () =>
-      expect(page.getByTestId('saved-name')).toHaveText('Sample task')
-    );
+    await f.check('persisted', async () => {
+      await expect(page.getByTestId('saved-name')).toHaveText('Sample task');
+      await expect(page.getByTestId('saved-id')).toHaveText(saved.id);
+      const state = await (await page.request.get('/api/records')).json();
+      expect(state.records).toEqual([{ id: saved.id, name: 'Sample task' }]);
+    });
   });
 });
 `,
