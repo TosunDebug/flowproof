@@ -185,6 +185,48 @@ test('JSON explain keeps expectation failure separate from embedded evidence', (
   assert.match(data.explanation, /embedded contract only; an identity expectation failed/);
 });
 
+test('JSON details expose recomputed bounded scenario and obligation statuses only when requested', () => {
+  const value = fixture();
+  value.run.attempts[0].sessions[0].assertions = [];
+  value.result = { passed: true, raw: 'CANARY_RAW_RESULT' };
+  const result = check(value, '--details');
+  assert.equal(result.status, 1);
+  const data = JSON.parse(result.stdout);
+  assert.equal(data.status, 'failed');
+  assert.deepEqual(data.details.scenarios, [{
+    flowId:'save', scenarioId:'happy', project:'chromium', status:'not_run',
+    issues:['missing_assertion'], flaky:false,
+    assertions:[{id:'saved',status:'not_run'}], assertionsOmitted:0,
+    steps:[{id:'submit',status:'verified'}], stepsOmitted:0,
+  }]);
+  assert.equal(data.details.scenariosOmitted,0);
+  assert.ok(!result.stdout.includes('CANARY_RAW_RESULT'));
+  assert.equal(JSON.parse(check(value).stdout).details,undefined);
+});
+
+test('JSON details bound large reports and require JSON mode', () => {
+  const value=fixture();value.run.attempts=[];
+  for(let i=0;i<30;i++) value.manifest.flows[0].scenarios.push({id:'missing_'+i,requiredAssertions:['checked']});
+  const data=JSON.parse(check(value,'--details').stdout);
+  assert.equal(data.details.scenarios.length,25);
+  assert.equal(data.details.scenariosOmitted,6);
+  const noJson=invoke('check',file(value),'--details');
+  assert.equal(noJson.status,2);
+});
+
+test('JSON details bound per-scenario obligations and do not emit invalid input', () => {
+  const value=fixture();
+  for(let i=0;i<25;i++) value.manifest.flows[0].scenarios[0].requiredAssertions.push('extra_'+i);
+  value.run.attempts=[];
+  const data=JSON.parse(check(value,'--details').stdout);
+  assert.equal(data.details.scenarios[0].assertions.length,20);
+  assert.equal(data.details.scenarios[0].assertionsOmitted,6);
+  const invalid=JSON.parse(invoke('check',file({bad:'CANARY'}),'--json','--details').stdout);
+  assert.equal(invalid.status,'invalid_input');
+  assert.equal(invalid.details,null);
+  assert.ok(!JSON.stringify(invalid).includes('CANARY'));
+});
+
 test('JSON excludes supplied names and unrelated raw fields by default', () => {
   const value = fixture();
   const name = 'CANARY_PROJECT_"quoted"_\\_🧪';

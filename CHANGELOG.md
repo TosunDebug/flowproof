@@ -1,5 +1,17 @@
 # Changelog / Değişiklik kaydı
 
+## 0.6.0
+
+### English
+
+- Add opt-in `check --json --details` for bounded, structured scenario and obligation statuses computed from validated evidence. Omitted counts make limits explicit. Default JSON output and exit codes remain unchanged.
+- Details include contract and project identifiers. They do not contain raw failure messages, and they do not establish source, browser identity, or report freshness.
+
+### Türkçe
+
+- `check --json --details` seçeneği, doğrulanan kanıttan yeniden hesaplanan sınırlı ve yapılandırılmış senaryo ve yükümlülük durumlarını gösterir. Atlanan sayıların alanları sınırı belirtir. Varsayılan JSON ve çıkış kodları değişmez.
+- Ayrıntılar sözleşme ve proje kimliklerini içerir. Ham hata mesajlarını içermez, kaynağı, tarayıcı kimliğini veya raporun güncelliğini kanıtlamaz.
+
 ## 0.5.1
 
 - The synthetic single-record save checks its fresh ID after reload and verifies exactly one matching record.

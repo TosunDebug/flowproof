@@ -5,6 +5,7 @@ import { evaluate, validateRunEvidence } from './reducer.js';
 import { renderHtml } from './html.js';
 import { writeAtomic } from './serialization.js';
 import { formatExplanation } from './diagnostics.js';
+import { structuredDetails } from './details.js';
 import { initializeDemo, InitError } from './init.js';
 import type { Report, ReportEnvelope } from './types.js';
 
@@ -44,12 +45,13 @@ function rejectSourceOverwrite(input: string, output: string): void {
 interface CheckOptions {
   explain: boolean;
   json: boolean;
+  details: boolean;
   expectedManifest?: string;
   expectedCommit?: string;
   expectedProjects?: string;
 }
 function parseCheckOptions(flags: string[]): CheckOptions {
-  const options: CheckOptions = { explain: false, json: false };
+  const options: CheckOptions = { explain: false, json: false, details: false };
   const seen = new Set<string>();
   for (let i = 0; i < flags.length; i++) {
     const flag = flags[i]!;
@@ -59,6 +61,8 @@ function parseCheckOptions(flags: string[]): CheckOptions {
       options.explain = true;
     } else if (flag === '--json') {
       options.json = true;
+    } else if (flag === '--details') {
+      options.details = true;
     } else if (flag === '--expect-manifest' || flag === '--expect-commit' || flag === '--expect-projects') {
       const value = flags[++i];
       if (!value || value.startsWith('-')) throw new Error('Missing check option value');
@@ -75,6 +79,7 @@ function parseCheckOptions(flags: string[]): CheckOptions {
       throw new Error('Unknown arguments');
     }
   }
+  if (options.details && !options.json) throw new Error('Details require JSON mode');
   return options;
 }
 type MatchStatus = 'not_requested' | 'matched' | 'mismatch';
@@ -118,7 +123,7 @@ function checkExpectations(envelope: ReportEnvelope, options: CheckOptions): Che
 
 /** Emit only validated, recomputed summaries and fixed comparison/error statuses. */
 function writeCheckJson(result: Report | null, expectations: CheckExpectations | null,
-    explanation: string | null): 0 | 1 | 2 {
+    explanation: string | null, details = false): 0 | 1 | 2 {
   const exitCode = result && expectations ? (result.passed && expectations.passed ? 0 : 1) : 2;
   const output = {
     schemaVersion: 1,
@@ -133,6 +138,7 @@ function writeCheckJson(result: Report | null, expectations: CheckExpectations |
       message: 'Invalid or unreadable input/output. No verified result was produced.',
     } : null,
     limitations: { freshnessVerified: false, originVerified: false, browserIdentityVerified: false },
+    ...(details ? { details: result ? structuredDetails(result) : null } : {}),
   };
   process.stdout.write(JSON.stringify(output) + '\n');
   return exitCode;
@@ -142,7 +148,7 @@ export function main(args: string[]): number {
   const [command,input,output] = args;
   const jsonRequested = command === 'check' && args.slice(1).includes('--json');
   if (command === '--help' || command === '-h' || args.length === 0) {
-    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--json] [--explain] [--expect-manifest <manifest.json>] [--expect-commit <full-revision>] [--expect-projects <projects.json>]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract or identity expectation, 2 invalid input. Offline check does not prove freshness.\n');
+    process.stdout.write('FlowProof\n  flowproof-contracts init --demo [new-directory]\n  flowproof-contracts validate <manifest.json>\n  flowproof-contracts check <report.json> [--json [--details]] [--explain] [--expect-manifest <manifest.json>] [--expect-commit <full-revision>] [--expect-projects <projects.json>]\n  flowproof-contracts render <report.json> <output.html>\nExit: 0 valid/verified or demo created, 1 unmet contract or identity expectation, 2 invalid input. Offline check does not prove freshness.\n');
     return 0;
   }
   try {
@@ -176,7 +182,7 @@ export function main(args: string[]): number {
         const explanation = options.explain ?
           (!expectations.passed ? 'Details below evaluate the embedded contract only; an identity expectation failed.\n' : '') +
             formatExplanation(result) : null;
-        return writeCheckJson(result, expectations, explanation);
+        return writeCheckJson(result, expectations, explanation, options.details);
       }
       process.stdout.write('FlowProof: '+result.summary.verified+'/'+result.summary.defined+' declared scenario(s) verified; gate '+(passed?'passed':'failed')+'.\n');
       if (expectations.details.length) {
@@ -198,7 +204,7 @@ export function main(args: string[]): number {
     }
     throw new Error('Unknown arguments');
   } catch (error) {
-    if (jsonRequested) return writeCheckJson(null, null, null);
+    if (jsonRequested) return writeCheckJson(null, null, null, args.includes('--details'));
     if (error instanceof InitError) {
       process.stderr.write('FlowProof: ' + (INIT_MESSAGES[error.code] ?? 'Demo initialization failed.') + '\n');
       return 2;
