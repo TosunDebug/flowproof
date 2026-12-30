@@ -416,6 +416,10 @@ Historical [v0.1.0 release evidence](https://github.com/TosunDebug/flowproof/rel
 
 Use the [version-specific release evidence](https://github.com/TosunDebug/flowproof/releases) for actual checks, environment, independent review, package/registry installation and external CI results, including the historical v0.2.0 release. The earlier version's successful checks are not validation of a later version. Unrun checks remain NOT_RUN.
 
+## Paid companion
+
+[FlowProof Delta](https://tools.webboss.com.tr/tools/flowproof-delta) is a separate paid product. Reads the Playwright JSON report and spec files. Finds steps without assertions, missing await, fixed waits and checks lost between releases. Sales are not open yet. This repository stays free under the MIT license.
+
 ## License
 
 MIT. Dependency licenses and notices remain applicable. See the repository license and release materials.
