@@ -416,6 +416,10 @@ Tarihsel [v0.1.0 yayın kanıtı](https://github.com/TosunDebug/flowproof/releas
 
 Tarihsel v0.2.0 dahil, gerçekten çalıştırılmış kontroller, ortam, bağımsız inceleme, paket/registry kurulumu ve dış CI sonucu için [sürüme özgü yayın kanıtını](https://github.com/TosunDebug/flowproof/releases) kullanın. Önceki sürümün başarılı kontrolleri sonraki sürümün doğrulaması değildir. Çalıştırılmayanlar NOT_RUN olarak kalır.
 
+## Ücretli tamamlayıcı
+
+[FlowProof Delta](https://tools.webboss.com.tr/tr/tools/flowproof-delta) bu projeden ayrı, ücretli bir üründür. Playwright JSON raporunu ve test dosyalarını okur. Doğrulamasız adımı, eksik await’i, sabit beklemeyi ve sürümde kaybolan denetimi bulur. Satış henüz açılmadı. Bu depo ücretsiz ve MIT lisanslı kalır.
+
 ## Lisans
 
 MIT. Bağımlılıkların kendi lisans ve atıfları geçerlidir.
